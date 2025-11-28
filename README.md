@@ -26,4 +26,4 @@ In a second terminal start the frontend:
 - **REST Modules API** – `GET/POST /api/modules` backed by PostgreSQL table (`module_no`, `credits`, `title`, `description`).
 - **Submissions API** – `POST /api/submissions` stores personal info + recognition groups; `GET /api/submissions` for secretary dashboard; granular recognition updates via `PATCH /api/submissions/{id}/recognitions/{recognitionId}`.
 - **LangChain AI services** – `POST /api/ai/compare` leverages LangChain + Gemini for similarity scoring; `POST /api/ai/extract` decodes uploaded course documents (PDF/text) and summarizes them through LangChain.
-- **Configurable Providers** – AI provider/model/keys, DB URL, and CORS origins are managed via environment variables (prefixed with `ARIP_`).
+- **Configurable Providers** – AI provider/model/keys, DB URL, and CORS origins are managed via environment variables
