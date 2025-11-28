@@ -1,0 +1,41 @@
+from functools import lru_cache
+from typing import List
+
+from pydantic import AnyHttpUrl, Field
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    """Application configuration loaded from environment variables."""
+
+    app_name: str = "Course Recognition API"
+    api_prefix: str = "/api"
+
+    database_url: str = Field(
+        default="postgresql+psycopg://postgres:postgres@localhost:5432/arip"
+    )
+
+    gemini_api_key: str = Field(validation_alias="GEMINI_API_KEY")
+    gemini_model: str = Field(default="gemini-1.5-flash", validation_alias="GEMINI_MODEL")
+    ai_provider: str = Field(default="gemini", validation_alias="AI_PROVIDER")
+
+    allowed_origins: List[AnyHttpUrl] = Field(
+        default=[
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:4173",
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+        ],
+        validation_alias="ALLOWED_ORIGINS",
+    )
+
+    class Config:
+        env_file = ".env"
+        case_sensitive = False
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]
+

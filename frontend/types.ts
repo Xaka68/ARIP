@@ -1,0 +1,51 @@
+
+export interface PersonalInfo {
+  name: string;
+  matriculationNo: string;
+  email: string;
+}
+
+export interface Course {
+  id: string;
+  moduleNo: string;
+  title: string;
+  credits: string;
+  originalGrade?: string;
+  documentText?: string;
+}
+
+export enum SubmissionStatus {
+  SUBMITTED = 'Submitted',
+  IN_REVIEW = 'In Review',
+  NEEDS_INFO = 'Needs Info',
+  ACCEPTED = 'Accepted',
+  REJECTED = 'Rejected',
+}
+
+export interface RecognitionGroup {
+  id: string;
+  oldCourses: Course[];
+  tumCourse: Course;
+  analysis?: {
+    analysis: string;
+    similarityScore: number;
+  };
+  status: SubmissionStatus;
+  notes?: string;
+}
+
+export interface StudentSubmission {
+  id: string;
+  submittedAt: string;
+  updatedAt?: string;
+  personalInfo: PersonalInfo;
+  recognitions: RecognitionGroup[];
+}
+
+export interface TUMModule {
+  id: string;
+  moduleNo: string;
+  title: string;
+  description: string;
+  credits: number;
+}
