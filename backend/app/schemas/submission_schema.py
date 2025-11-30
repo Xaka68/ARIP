@@ -39,9 +39,10 @@ class RecognitionGroup(BaseModel):
     status: str
     notes: Optional[str] = None
     studentMessage: Optional[str] = None
+    professorRequestMessage: Optional[str] = None
     professorSubmission: Optional["ProfessorSubmission"] = None
     additionalDocuments: List["DocumentUpload"] = []
-    studentResponse: Optional[str] = None
+    studentResponses: List[str] = []
 
 
 class ProfessorSubmission(BaseModel):
@@ -90,6 +91,7 @@ class RecognitionUpdate(BaseModel):
     notes: Optional[str] = None
     analysis: Optional[Analysis] = None
     studentMessage: Optional[str] = None
+    professorRequestMessage: Optional[str] = None
     professorSubmission: Optional[ProfessorSubmission] = None
     additionalDocuments: Optional[List[DocumentUpload]] = None
     studentResponse: Optional[str] = None

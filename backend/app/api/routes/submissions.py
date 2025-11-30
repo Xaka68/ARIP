@@ -91,12 +91,16 @@ def update_recognition(
                 rec["analysis"] = payload.analysis.model_dump()
             if payload.studentMessage is not None:
                 rec["studentMessage"] = payload.studentMessage
+            if payload.professorRequestMessage is not None:
+                rec["professorRequestMessage"] = payload.professorRequestMessage
             if payload.professorSubmission is not None:
                 rec["professorSubmission"] = payload.professorSubmission.model_dump(mode="json")
             if payload.additionalDocuments is not None:
                 rec["additionalDocuments"] = [doc.model_dump() for doc in payload.additionalDocuments]
             if payload.studentResponse is not None:
-                rec["studentResponse"] = payload.studentResponse
+                responses = rec.get("studentResponses") or []
+                responses.append(payload.studentResponse)
+                rec["studentResponses"] = responses
             updated = True
             break
 

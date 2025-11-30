@@ -308,14 +308,26 @@ const AdministrativeView: React.FC = () => {
                                                                         {rec.oldCourses.map((oc, i) => (
                                                                             <div key={oc.id}>
                                                                                 <div className="font-bold border-b border-gray-200 dark:border-gray-700 pb-1 mb-1 text-gray-500 dark:text-gray-500">
-                                                                                    {oc.title || `Course ${i+1}`}
-                                                                                </div>
-                                                                                <div className="whitespace-pre-wrap">
-                                                                                    {(oc.studentNotes && oc.studentNotes.trim()) ? oc.studentNotes : "-"}
-                                                                                </div>
-                                                                            </div>
-                                                                        ))}
-                                                                    </div>
+                                                                                   {oc.title || `Course ${i+1}`}
+                                                                               </div>
+                                                                               <div className="whitespace-pre-wrap">
+                                                                                   {(oc.studentNotes && oc.studentNotes.trim()) ? oc.studentNotes : "-"}
+                                                                               </div>
+                                                                           </div>
+                                                                       ))}
+                                                                   </div>
+                                                                   {rec.studentResponses && rec.studentResponses.length > 0 && (
+                                                                       <div className="mt-4">
+                                                                           <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Student Responses</p>
+                                                                           <div className="space-y-2 text-xs text-gray-700 dark:text-gray-300">
+                                                                               {rec.studentResponses.map((resp, idx) => (
+                                                                                   <div key={idx} className="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded">
+                                                                                        {resp || '-'}
+                                                                                   </div>
+                                                                               ))}
+                                                                           </div>
+                                                                       </div>
+                                                                   )}
                                                                     {rec.additionalDocuments && rec.additionalDocuments.length > 0 && (
                                                                         <div className="mt-4">
                                                                             <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Additional Documents</p>
@@ -330,6 +342,14 @@ const AdministrativeView: React.FC = () => {
                                                                                         <DownloadIcon className="w-4 h-4" /> {doc.fileName || `Document ${idx + 1}`}
                                                                                     </a>
                                                                                 ))}
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
+                                                                    {rec.professorSubmission?.notes && (
+                                                                        <div className="mt-4">
+                                                                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Professor Decision</p>
+                                                                            <div className="text-xs text-gray-700 dark:text-gray-300">
+                                                                                <span className="font-semibold">{rec.status}</span>: {rec.professorSubmission.notes}
                                                                             </div>
                                                                         </div>
                                                                     )}

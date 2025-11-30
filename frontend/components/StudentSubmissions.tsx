@@ -53,12 +53,18 @@ const StudentSubmissions: React.FC<StudentSubmissionsProps> = ({ authUser, onReq
     const text = responseText[key] || '';
     try {
       setUploading(prev => ({ ...prev, [key]: true }));
-      const updated = await api.updateRecognition(submissionId, recognitionId, {
+      const target = subs.find(s => s.id === submissionId)?.recognitions.find(r => r.id === recognitionId);
+      const updatedDocs = pendingDocs[key] || [];
+      const existingDocs = target?.additionalDocuments || [];
+      const payload: Partial<StudentSubmission['recognitions'][number]> = {
         studentResponse: text,
         status: SubmissionStatus.SUBMITTED,
-      });
+        additionalDocuments: [...existingDocs, ...updatedDocs],
+      };
+      const updated = await api.updateRecognition(submissionId, recognitionId, payload);
       setSubs(prev => prev.map(s => s.id === updated.id ? updated : s));
       setResponseText(prev => ({ ...prev, [key]: '' }));
+      setPendingDocs(prev => ({ ...prev, [key]: [] }));
     } catch (err) {
       console.error(err);
       alert('Failed to send response.');
@@ -67,22 +73,21 @@ const StudentSubmissions: React.FC<StudentSubmissionsProps> = ({ authUser, onReq
     }
   };
 
-  const uploadAdditionalDoc = async (submissionId: string, recognitionId: string, file: File) => {
+  const [pendingDocs, setPendingDocs] = useState<Record<string, DocumentUpload[]>>({});
+
+  const handleSelectDocs = async (submissionId: string, recognitionId: string, files: File[]) => {
     const key = `${submissionId}-${recognitionId}`;
     try {
       setUploading(prev => ({ ...prev, [key]: true }));
-      const fileBase64 = await fileToBase64(file);
-      const doc: DocumentUpload = { fileName: file.name, fileBase64 };
-      const target = subs.find(s => s.id === submissionId)?.recognitions.find(r => r.id === recognitionId);
-      const existing = target?.additionalDocuments || [];
-      const updated = await api.updateRecognition(submissionId, recognitionId, {
-        additionalDocuments: [...existing, doc],
-        status: SubmissionStatus.SUBMITTED,
-      });
-      setSubs(prev => prev.map(s => s.id === updated.id ? updated : s));
+      const converted: DocumentUpload[] = [];
+      for (const file of files) {
+        const fileBase64 = await fileToBase64(file);
+        converted.push({ fileName: file.name, fileBase64 });
+      }
+      setPendingDocs(prev => ({ ...prev, [key]: [...(prev[key] || []), ...converted] }));
     } catch (err) {
       console.error(err);
-      alert('Failed to upload document.');
+      alert('Failed to read selected files.');
     } finally {
       setUploading(prev => ({ ...prev, [key]: false }));
     }
@@ -141,9 +146,14 @@ const StudentSubmissions: React.FC<StudentSubmissionsProps> = ({ authUser, onReq
                     <div className="mt-1 text-sm text-gray-700 dark:text-gray-300">
                       <strong>Your notes:</strong> {rec.oldCourses.map(o => o.studentNotes).filter(Boolean).join(' • ') || '—'}
                     </div>
-                    {rec.studentMessage && (
+                    {(rec.studentMessage || rec.professorRequestMessage) && (
                       <div className="mt-2 text-sm text-indigo-700 dark:text-indigo-300">
-                        <strong>Message from admin:</strong> {rec.studentMessage}
+                        <strong>Message from {rec.professorRequestMessage ? 'professor' : 'admin'}:</strong> {rec.professorRequestMessage || rec.studentMessage}
+                      </div>
+                    )}
+                    {rec.professorSubmission?.notes && (
+                      <div className="mt-2 text-sm text-gray-700 dark:text-gray-300">
+                        <strong>Professor decision:</strong> {rec.status} — {rec.professorSubmission.notes}
                       </div>
                     )}
                     {rec.additionalDocuments && rec.additionalDocuments.length > 0 && (
@@ -166,33 +176,47 @@ const StudentSubmissions: React.FC<StudentSubmissionsProps> = ({ authUser, onReq
 
                     {rec.status === SubmissionStatus.NEEDS_INFO && (
                       <div className="mt-3 space-y-2">
-                        <label className="block text-sm font-semibold text-gray-800 dark:text-gray-100">Respond to admin</label>
+                        <label className="block text-sm font-semibold text-gray-800 dark:text-gray-100">Your Response:</label>
                         <textarea
                           value={responseText[`${sub.id}-${rec.id}`] || ''}
                           onChange={e => setResponseText(prev => ({ ...prev, [`${sub.id}-${rec.id}`]: e.target.value }))}
                           className="w-full p-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md text-sm resize-y min-h-[80px]"
                           placeholder="Provide more information..."
                         />
-                        <div className="flex items-center gap-3">
-                          <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-white bg-blue-600 rounded-md cursor-pointer hover:bg-blue-700">
-                            Upload PDF
-                            <input
-                              type="file"
-                              accept="application/pdf"
-                              className="hidden"
-                              onChange={e => {
-                                const file = e.target.files?.[0];
-                                if (file) uploadAdditionalDoc(sub.id, rec.id, file);
-                              }}
-                            />
-                          </label>
-                          <button
-                            onClick={() => submitResponse(sub.id, rec.id)}
-                            disabled={uploading[`${sub.id}-${rec.id}`]}
-                            className="px-3 py-2 text-xs font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400"
-                          >
-                            {uploading[`${sub.id}-${rec.id}`] ? 'Sending...' : 'Send response'}
-                          </button>
+                        <div className="flex flex-col gap-2">
+                          <div className="flex items-center gap-3">
+                            <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-white bg-blue-600 rounded-md cursor-pointer hover:bg-blue-700">
+                              Upload PDF(s)
+                              <input
+                                type="file"
+                                accept="application/pdf"
+                                multiple
+                                className="hidden"
+                                onChange={e => {
+                                  const files = e.target.files ? Array.from(e.target.files) : [];
+                                  if (files.length) handleSelectDocs(sub.id, rec.id, files);
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                            <button
+                              onClick={() => submitResponse(sub.id, rec.id)}
+                              disabled={uploading[`${sub.id}-${rec.id}`]}
+                              className="px-3 py-2 text-xs font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400"
+                            >
+                              {uploading[`${sub.id}-${rec.id}`] ? 'Sending...' : 'Send response'}
+                            </button>
+                          </div>
+                          {pendingDocs[`${sub.id}-${rec.id}`] && pendingDocs[`${sub.id}-${rec.id}`].length > 0 && (
+                            <div className="flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
+                              <strong className="mr-2">To upload:</strong>
+                              {pendingDocs[`${sub.id}-${rec.id}`].map((doc, idx) => (
+                                <span key={`${doc.fileName}-${idx}`} className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded">
+                                  {doc.fileName}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       </div>
                     )}

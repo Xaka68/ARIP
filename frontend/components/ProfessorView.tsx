@@ -14,6 +14,7 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [decisionModal, setDecisionModal] = useState<{ submissionId: string; recognitionId: string; status: SubmissionStatus; text: string } | null>(null);
+  const [infoModal, setInfoModal] = useState<{ submissionId: string; recognitionId: string; text: string } | null>(null);
 
   const professorId = authUser.emailOrMatriculation?.toLowerCase();
 
@@ -73,6 +74,23 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
     }
   };
 
+  const submitInfoRequest = async () => {
+    if (!infoModal) return;
+    const { submissionId, recognitionId, text } = infoModal;
+    try {
+      const payload = {
+        status: SubmissionStatus.NEEDS_INFO,
+        professorRequestMessage: text,
+      };
+      const updated = await api.updateRecognition(submissionId, recognitionId, payload);
+      setSubmissions(prev => prev.map(s => s.id === updated.id ? updated : s));
+      setInfoModal(null);
+    } catch (err) {
+      console.error(err);
+      alert('Failed to request more information.');
+    }
+  };
+
   return (
     <div className="container mx-auto p-4 sm:p-6 lg:p-8">
       <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 sm:p-6 lg:p-8">
@@ -117,14 +135,19 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
                       <strong>Admin notes:</strong> {rec.professorSubmission.notes}
                     </div>
                   )}
+                  {rec.professorRequestMessage && (
+                    <div className="mt-2 text-sm text-gray-700 dark:text-gray-300">
+                      <strong>Your previous request:</strong> {rec.professorRequestMessage}
+                    </div>
+                  )}
                   <div className="mt-2 text-sm text-gray-700 dark:text-gray-300">
                     <strong>Student courses:</strong> {rec.oldCourses.map(o => o.title).join(', ')}
                   </div>
-                    <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                      Sent to you on: {rec.professorSubmission?.submittedAt ? new Date(rec.professorSubmission.submittedAt).toLocaleString() : '—'}
-                    </div>
+                  <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Sent to you on: {rec.professorSubmission?.submittedAt ? new Date(rec.professorSubmission.submittedAt).toLocaleString() : '—'}
+                  </div>
                   {rec.status === SubmissionStatus.IN_REVIEW && (
-                    <div className="mt-3 flex items-center gap-2">
+                    <div className="mt-3 flex items-center gap-2 flex-wrap">
                       <button
                         onClick={() => setDecisionModal({ submissionId: submission.id, recognitionId: rec.id, status: SubmissionStatus.ACCEPTED, text: '' })}
                         className="px-3 py-2 text-xs font-medium text-white bg-green-600 rounded-md hover:bg-green-700"
@@ -136,6 +159,12 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
                         className="px-3 py-2 text-xs font-medium text-white bg-red-600 rounded-md hover:bg-red-700"
                       >
                         Reject
+                      </button>
+                      <button
+                        onClick={() => setInfoModal({ submissionId: submission.id, recognitionId: rec.id, text: '' })}
+                        className="px-3 py-2 text-xs font-medium text-white bg-yellow-600 rounded-md hover:bg-yellow-700"
+                      >
+                        Request more info
                       </button>
                     </div>
                   )}
@@ -162,6 +191,26 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
               <button onClick={() => setDecisionModal(null)} className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600">Cancel</button>
               <button onClick={submitDecision} className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">
                 Submit
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {infoModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-lg bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 space-y-4">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Request more information</h3>
+            <p className="text-sm text-gray-600 dark:text-gray-300">This will send a message to the student and set the status to Needs Info.</p>
+            <textarea
+              value={infoModal.text}
+              onChange={e => setInfoModal({ ...infoModal, text: e.target.value })}
+              className="w-full p-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg text-sm resize-y min-h-[120px]"
+              placeholder="Describe what you need..."
+            />
+            <div className="flex justify-end gap-2">
+              <button onClick={() => setInfoModal(null)} className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600">Cancel</button>
+              <button onClick={submitInfoRequest} className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">
+                Send request
               </button>
             </div>
           </div>

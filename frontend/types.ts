@@ -42,6 +42,7 @@ export interface RecognitionGroup {
   status: SubmissionStatus;
   notes?: string;
   studentMessage?: string;
+  professorRequestMessage?: string;
   professorSubmission?: {
     professorName?: string | null;
     professorId?: string | null;
@@ -49,7 +50,7 @@ export interface RecognitionGroup {
     submittedAt?: string;
   };
   additionalDocuments?: DocumentUpload[];
-  studentResponse?: string;
+  studentResponses?: string[];
 }
 
 export interface StudentSubmission {
