@@ -16,6 +16,11 @@ export interface Course {
   studentNotes?: string;
 }
 
+export interface DocumentUpload {
+  fileName: string;
+  fileBase64: string;
+}
+
 export enum SubmissionStatus {
   SUBMITTED = 'Submitted',
   IN_REVIEW = 'In Review',
@@ -42,6 +47,10 @@ export interface StudentSubmission {
   updatedAt?: string;
   personalInfo: PersonalInfo;
   recognitions: RecognitionGroup[];
+  gradeTranscript?: DocumentUpload;
+  gradingSystem?: DocumentUpload;
+  creditSystem?: DocumentUpload;
+  additionalNotes?: string;
 }
 
 export interface TUMModule {

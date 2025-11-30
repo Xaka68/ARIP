@@ -23,8 +23,11 @@ class Submission(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     personal_info = Column(JSON, nullable=False)
     recognitions = Column(JSON, nullable=False)
+    grade_transcript = Column(JSON, nullable=True)
+    grading_system = Column(JSON, nullable=True)
+    credit_system = Column(JSON, nullable=True)
+    additional_notes = Column(Text, nullable=True)
     submitted_at = Column(DateTime(timezone=True), default=datetime.utcnow)
     updated_at = Column(
         DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow
     )
-

@@ -36,6 +36,11 @@ class RecognitionGroup(BaseModel):
     notes: Optional[str] = None
 
 
+class DocumentUpload(BaseModel):
+    fileName: str
+    fileBase64: str
+
+
 class PersonalInfo(BaseModel):
     firstNames: str
     lastNames: str
@@ -46,6 +51,10 @@ class PersonalInfo(BaseModel):
 class SubmissionBase(BaseModel):
     personalInfo: PersonalInfo
     recognitions: List[RecognitionGroup]
+    gradeTranscript: DocumentUpload
+    gradingSystem: DocumentUpload
+    creditSystem: DocumentUpload
+    additionalNotes: Optional[str] = None
 
 
 class SubmissionCreate(SubmissionBase):
@@ -65,4 +74,3 @@ class RecognitionUpdate(BaseModel):
     status: Optional[str] = None
     notes: Optional[str] = None
     analysis: Optional[Analysis] = None
-

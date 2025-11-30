@@ -8,6 +8,15 @@ import { api } from '../services/api';
 const formatStudentName = (info: StudentSubmission['personalInfo']) =>
     `${info.firstNames} ${info.lastNames}`.trim();
 
+const downloadDocument = (doc: StudentSubmission['gradeTranscript'], label: string) => {
+    if (!doc?.fileBase64) return;
+    const dataUrl = `data:application/pdf;base64,${doc.fileBase64}`;
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = doc.fileName || `${label}.pdf`;
+    link.click();
+};
+
 const SimilarityCircle: React.FC<{ score: number }> = ({ score }) => {
     const circumference = 2 * Math.PI * 16;
     const offset = circumference - (score / 100) * circumference;
@@ -256,6 +265,37 @@ const AdministrativeView: React.FC = () => {
                                                 )}
                                             </div>
                                         ))}
+                                        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                                            <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3">Student Documents</h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                                <button
+                                                    onClick={() => downloadDocument(sub.gradeTranscript, 'GradeTranscript')}
+                                                    disabled={!sub.gradeTranscript?.fileBase64}
+                                                    className="w-full px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                                                >
+                                                    Download Grade Transcript
+                                                </button>
+                                                <button
+                                                    onClick={() => downloadDocument(sub.gradingSystem, 'GradingSystem')}
+                                                    disabled={!sub.gradingSystem?.fileBase64}
+                                                    className="w-full px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                                                >
+                                                    Download Grading System
+                                                </button>
+                                                <button
+                                                    onClick={() => downloadDocument(sub.creditSystem, 'CreditSystem')}
+                                                    disabled={!sub.creditSystem?.fileBase64}
+                                                    className="w-full px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+                                                >
+                                                    Download Credit System
+                                                </button>
+                                            </div>
+                                            {sub.additionalNotes && (
+                                                <div className="mt-3 text-sm text-gray-700 dark:text-gray-300">
+                                                    <span className="font-semibold">Additional Notes:</span> {sub.additionalNotes}
+                                                </div>
+                                            )}
+                                        </div>
                                     </div>
                                 )}
                             </div>

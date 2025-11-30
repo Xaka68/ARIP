@@ -25,6 +25,10 @@ export const api = {
   createSubmission: (payload: {
     personalInfo: StudentSubmission['personalInfo'];
     recognitions: RecognitionGroup[];
+    gradeTranscript: StudentSubmission['gradeTranscript'];
+    gradingSystem: StudentSubmission['gradingSystem'];
+    creditSystem: StudentSubmission['creditSystem'];
+    additionalNotes?: string;
   }) =>
     request<StudentSubmission>('/api/submissions', {
       method: 'POST',
@@ -57,4 +61,3 @@ export const api = {
       }),
     }),
 };
-

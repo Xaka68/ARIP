@@ -17,10 +17,15 @@ router = APIRouter(prefix="/submissions", tags=["submissions"])
 
 
 def _serialize(submission: Submission) -> SubmissionRead:
+    fallback_doc = {"fileName": "", "fileBase64": ""}
     return SubmissionRead(
         id=submission.id,
         personalInfo=submission.personal_info,
         recognitions=submission.recognitions,
+        gradeTranscript=submission.grade_transcript or fallback_doc,
+        gradingSystem=submission.grading_system or fallback_doc,
+        creditSystem=submission.credit_system or fallback_doc,
+        additionalNotes=submission.additional_notes,
         submittedAt=submission.submitted_at,
         updatedAt=submission.updated_at,
     )
@@ -44,6 +49,10 @@ def create_submission(
         record = Submission(
             personal_info=payload.personalInfo.model_dump(),
             recognitions=[rec.model_dump() for rec in payload.recognitions],
+            grade_transcript=payload.gradeTranscript.model_dump(),
+            grading_system=payload.gradingSystem.model_dump(),
+            credit_system=payload.creditSystem.model_dump(),
+            additional_notes=payload.additionalNotes,
         )
         db.add(record)
         db.commit()
