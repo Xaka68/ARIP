@@ -14,6 +14,8 @@ export interface Course {
   originalGrade?: string;
   documentText?: string;
   studentNotes?: string;
+  professorName?: string | null;
+  professorId?: string | null;
 }
 
 export interface DocumentUpload {
@@ -39,6 +41,15 @@ export interface RecognitionGroup {
   };
   status: SubmissionStatus;
   notes?: string;
+  studentMessage?: string;
+  professorSubmission?: {
+    professorName?: string | null;
+    professorId?: string | null;
+    notes?: string | null;
+    submittedAt?: string;
+  };
+  additionalDocuments?: DocumentUpload[];
+  studentResponse?: string;
 }
 
 export interface StudentSubmission {
@@ -59,4 +70,13 @@ export interface TUMModule {
   title: string;
   description: string;
   credits: number;
+  professorName?: string | null;
+  professorId?: string | null;
+}
+
+export type UserRole = 'student' | 'admin' | 'professor' | 'guest';
+
+export interface AuthUser {
+  emailOrMatriculation: string;
+  role: UserRole;
 }

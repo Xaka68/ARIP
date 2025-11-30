@@ -48,7 +48,7 @@ def create_submission(
     try:
         record = Submission(
             personal_info=payload.personalInfo.model_dump(),
-            recognitions=[rec.model_dump() for rec in payload.recognitions],
+            recognitions=[rec.model_dump(mode="json") for rec in payload.recognitions],
             grade_transcript=payload.gradeTranscript.model_dump(),
             grading_system=payload.gradingSystem.model_dump(),
             credit_system=payload.creditSystem.model_dump(),
@@ -89,6 +89,14 @@ def update_recognition(
                 rec["notes"] = payload.notes
             if payload.analysis is not None:
                 rec["analysis"] = payload.analysis.model_dump()
+            if payload.studentMessage is not None:
+                rec["studentMessage"] = payload.studentMessage
+            if payload.professorSubmission is not None:
+                rec["professorSubmission"] = payload.professorSubmission.model_dump(mode="json")
+            if payload.additionalDocuments is not None:
+                rec["additionalDocuments"] = [doc.model_dump() for doc in payload.additionalDocuments]
+            if payload.studentResponse is not None:
+                rec["studentResponse"] = payload.studentResponse
             updated = True
             break
 

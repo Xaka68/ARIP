@@ -13,6 +13,8 @@ class Course(BaseModel):
     originalGrade: Optional[str] = None
     documentText: Optional[str] = None
     studentNotes: Optional[str] = Field(default=None, max_length=500)
+    professorName: Optional[str] = None
+    professorId: Optional[str] = None
 
 
 class TumCourse(BaseModel):
@@ -20,6 +22,8 @@ class TumCourse(BaseModel):
     moduleNo: str
     title: str
     credits: str
+    professorName: Optional[str] = None
+    professorId: Optional[str] = None
 
 
 class Analysis(BaseModel):
@@ -34,6 +38,17 @@ class RecognitionGroup(BaseModel):
     analysis: Optional[Analysis] = None
     status: str
     notes: Optional[str] = None
+    studentMessage: Optional[str] = None
+    professorSubmission: Optional["ProfessorSubmission"] = None
+    additionalDocuments: List["DocumentUpload"] = []
+    studentResponse: Optional[str] = None
+
+
+class ProfessorSubmission(BaseModel):
+    professorName: Optional[str] = None
+    professorId: Optional[str] = None
+    notes: Optional[str] = None
+    submittedAt: Optional[datetime] = None
 
 
 class DocumentUpload(BaseModel):
@@ -74,3 +89,7 @@ class RecognitionUpdate(BaseModel):
     status: Optional[str] = None
     notes: Optional[str] = None
     analysis: Optional[Analysis] = None
+    studentMessage: Optional[str] = None
+    professorSubmission: Optional[ProfessorSubmission] = None
+    additionalDocuments: Optional[List[DocumentUpload]] = None
+    studentResponse: Optional[str] = None

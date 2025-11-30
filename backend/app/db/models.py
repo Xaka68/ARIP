@@ -15,6 +15,8 @@ class Module(Base):
     title = Column(String(255), nullable=False)
     credits = Column(Integer, nullable=False)
     description = Column(Text, nullable=False)
+    professor_name = Column(String(255), nullable=True)
+    professor_id = Column(String(64), nullable=True)
 
 
 class Submission(Base):

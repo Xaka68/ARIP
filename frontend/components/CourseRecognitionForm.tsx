@@ -19,6 +19,8 @@ const CourseRecognitionForm: React.FC<CourseRecognitionFormProps> = ({ recogniti
         oldCourses: [{ id: crypto.randomUUID(), moduleNo: '', title: '', credits: '', originalGrade: '', studentNotes: '' }],
         tumCourse: { id: '', moduleNo: '', title: '', credits: '' },
         status: SubmissionStatus.SUBMITTED,
+        studentMessage: undefined,
+        professorSubmission: undefined,
       }
     ]);
   };

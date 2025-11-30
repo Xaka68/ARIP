@@ -1,14 +1,19 @@
 
 import React, { useState, useEffect } from 'react';
-import { PersonalInfo, RecognitionGroup, TUMModule, SubmissionStatus, DocumentUpload } from '../types';
+import { PersonalInfo, RecognitionGroup, TUMModule, SubmissionStatus, DocumentUpload, AuthUser } from '../types';
 import Header from './Header';
 import PersonalInfoForm from './PersonalInfoForm';
 import CourseRecognitionForm from './CourseRecognitionForm';
 import { api } from '../services/api';
 import { fileToBase64 } from '../utils/fileUtils';
+import StudentSubmissions from './StudentSubmissions';
 
 interface StudentViewProps {
   tumModules: TUMModule[];
+  authUser: AuthUser | null;
+  onRequestLogin: () => void;
+  studentMode: 'new' | 'submissions';
+  setStudentMode: (mode: 'new' | 'submissions') => void;
 }
 
 interface DocumentUploadFieldProps {
@@ -74,7 +79,7 @@ const sanitizePersonalInfo = (data: Partial<PersonalInfo> | null | undefined): P
   email: data?.email ?? '',
 });
 
-const StudentView: React.FC<StudentViewProps> = ({ tumModules }) => {
+const StudentView: React.FC<StudentViewProps> = ({ tumModules, authUser, onRequestLogin, studentMode, setStudentMode }) => {
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
     firstNames: '',
     lastNames: '',
@@ -265,42 +270,48 @@ const StudentView: React.FC<StudentViewProps> = ({ tumModules }) => {
           />
         </div>
         <main className="pt-6">
-          <PersonalInfoForm personalInfo={personalInfo} setPersonalInfo={setPersonalInfo} />
-          <CourseRecognitionForm 
-            recognitions={recognitions} 
-            setRecognitions={setRecognitions} 
-            tumModules={tumModules}
-          />
-          <section className="mt-10 space-y-8">
-            <h2 className="text-2xl font-bold text-gray-800 dark:text-white">3. Supporting Documents</h2>
-            <DocumentUploadField
-              label="Grade Transcript Document"
-              description="Upload an official PDF of your grade transcript."
-              value={gradeTranscript}
-              onChange={setGradeTranscript}
-            />
-            <DocumentUploadField
-              label="Grading System Document"
-              description="Upload an official PDF that explains your university's grading scheme."
-              value={gradingSystem}
-              onChange={setGradingSystem}
-            />
-            <DocumentUploadField
-              label="Credit System Document"
-              description="Upload an official PDF that explains your university's credit system."
-              value={creditSystem}
-              onChange={setCreditSystem}
-            />
-            <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-gray-800 dark:text-white">4. Additional Notes</h2>
-              <textarea
-                value={additionalNotes}
-                onChange={e => setAdditionalNotes(e.target.value)}
-                placeholder="Provide any extra context or clarifications."
-                className="w-full p-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm resize-y min-h-[120px]"
+          {studentMode === 'new' ? (
+            <>
+              <PersonalInfoForm personalInfo={personalInfo} setPersonalInfo={setPersonalInfo} />
+              <CourseRecognitionForm 
+                recognitions={recognitions} 
+                setRecognitions={setRecognitions} 
+                tumModules={tumModules}
               />
-            </div>
-          </section>
+              <section className="mt-10 space-y-8">
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-white">3. Supporting Documents</h2>
+                <DocumentUploadField
+                  label="Grade Transcript Document"
+                  description="Upload an official PDF of your grade transcript."
+                  value={gradeTranscript}
+                  onChange={setGradeTranscript}
+                />
+                <DocumentUploadField
+                  label="Grading System Document"
+                  description="Upload an official PDF that explains your university's grading scheme."
+                  value={gradingSystem}
+                  onChange={setGradingSystem}
+                />
+                <DocumentUploadField
+                  label="Credit System Document"
+                  description="Upload an official PDF that explains your university's credit system."
+                  value={creditSystem}
+                  onChange={setCreditSystem}
+                />
+                <div className="space-y-2">
+                <h2 className="text-2xl font-bold text-gray-800 dark:text-white">4. Additional Notes</h2>
+                  <textarea
+                    value={additionalNotes}
+                    onChange={e => setAdditionalNotes(e.target.value)}
+                    placeholder="Provide any extra context or clarifications."
+                    className="w-full p-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm resize-y min-h-[120px]"
+                  />
+                </div>
+              </section>
+            </>
+          ) : (
+            <StudentSubmissions authUser={authUser} onRequireLogin={onRequestLogin} />
+          )}
         </main>
       </div>
       {showOverlay && (
@@ -368,7 +379,7 @@ const StudentView: React.FC<StudentViewProps> = ({ tumModules }) => {
          <button
           onClick={handleSubmit}
           className="px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-gray-400 disabled:cursor-not-allowed transition-all duration-300"
-          disabled={!isPersonalInfoComplete || !areRecognitionsStarted || isSubmitting}
+          disabled={studentMode !== 'new' || !isPersonalInfoComplete || !areRecognitionsStarted || isSubmitting}
         >
           {isSubmitting && processingTotal > 0
             ? `Processing ${processingIndex}/${processingTotal}...`

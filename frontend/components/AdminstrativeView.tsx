@@ -4,6 +4,38 @@ import Header from './Header';
 import { ChevronDownIcon } from './Icons';
 import StatusStepper from './StatusStepper';
 import { api } from '../services/api';
+import { DownloadIcon } from './Icons';
+
+const Modal: React.FC<{
+    title: string;
+    description?: string;
+    value: string;
+    onChange: (v: string) => void;
+    onClose: () => void;
+    onSubmit: () => void;
+    submitLabel: string;
+}> = ({ title, description, value, onChange, onClose, onSubmit, submitLabel }) => (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+        <div className="w-full max-w-lg bg-white dark:bg-gray-800 rounded-xl shadow-2xl p-6 space-y-4">
+            <div className="flex items-start justify-between">
+                <div>
+                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{title}</h3>
+                    {description && <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">{description}</p>}
+                </div>
+                <button onClick={onClose} className="text-gray-500 hover:text-gray-700">✕</button>
+            </div>
+            <textarea
+                value={value}
+                onChange={e => onChange(e.target.value)}
+                className="w-full p-3 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm resize-y min-h-[140px]"
+            />
+            <div className="flex justify-end gap-2">
+                <button onClick={onClose} className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600">Cancel</button>
+                <button onClick={onSubmit} className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700">{submitLabel}</button>
+            </div>
+        </div>
+    </div>
+);
 
 const formatStudentName = (info: StudentSubmission['personalInfo']) =>
     `${info.firstNames} ${info.lastNames}`.trim();
@@ -61,6 +93,8 @@ const AdministrativeView: React.FC = () => {
     const [expandedRecognitionIds, setExpandedRecognitionIds] = useState<Set<string>>(new Set());
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
+    const [studentMessageModal, setStudentMessageModal] = useState<{ submissionId: string; recognitionId: string; text: string } | null>(null);
+    const [profModal, setProfModal] = useState<{ submissionId: string; recognitionId: string; text: string } | null>(null);
 
     useEffect(() => {
         (async () => {
@@ -130,6 +164,49 @@ const AdministrativeView: React.FC = () => {
         }
     };
 
+    const handleStudentMessageSend = async () => {
+        if (!studentMessageModal) return;
+        const { submissionId, recognitionId, text } = studentMessageModal;
+        const snapshot = JSON.parse(JSON.stringify(submissions)) as StudentSubmission[];
+        patchRecognitionLocal(submissionId, recognitionId, { studentMessage: text, status: SubmissionStatus.NEEDS_INFO });
+        try {
+            const updated = await api.updateRecognition(submissionId, recognitionId, { studentMessage: text, status: SubmissionStatus.NEEDS_INFO });
+            syncSubmission(updated);
+            setStudentMessageModal(null);
+        } catch (err) {
+            console.error("Failed to send message", err);
+            alert("Failed to send message. Please try again.");
+            setSubmissions(snapshot);
+        }
+    };
+
+    const handleProfessorSubmit = async () => {
+        if (!profModal) return;
+        const { submissionId, recognitionId, text } = profModal;
+        const snapshot = JSON.parse(JSON.stringify(submissions)) as StudentSubmission[];
+        const rec = submissions.find(s => s.id === submissionId)?.recognitions.find(r => r.id === recognitionId);
+        const professorName = rec?.tumCourse.professorName || 'Professor';
+        const payload = {
+            professorSubmission: {
+                professorName,
+                professorId: rec?.tumCourse.professorId || undefined,
+                notes: text,
+                submittedAt: new Date().toISOString(),
+            },
+            status: SubmissionStatus.IN_REVIEW,
+        };
+        patchRecognitionLocal(submissionId, recognitionId, { professorSubmission: payload.professorSubmission, status: SubmissionStatus.IN_REVIEW });
+        try {
+            const updated = await api.updateRecognition(submissionId, recognitionId, payload);
+            syncSubmission(updated);
+            setProfModal(null);
+        } catch (err) {
+            console.error("Failed to submit to professor", err);
+            alert("Failed to submit to professor. Please try again.");
+            setSubmissions(snapshot);
+        }
+    };
+
     const toggleRecognition = (id: string, e: React.MouseEvent) => {
         e.stopPropagation();
         setExpandedRecognitionIds(prev => {
@@ -141,6 +218,7 @@ const AdministrativeView: React.FC = () => {
     };
 
     return (
+        <>
         <div className="container mx-auto p-4 sm:p-6 lg:p-8">
              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 sm:p-6 lg:p-8">
                 <Header 
@@ -238,6 +316,23 @@ const AdministrativeView: React.FC = () => {
                                                                             </div>
                                                                         ))}
                                                                     </div>
+                                                                    {rec.additionalDocuments && rec.additionalDocuments.length > 0 && (
+                                                                        <div className="mt-4">
+                                                                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Additional Documents</p>
+                                                                            <div className="flex flex-wrap gap-2">
+                                                                                {rec.additionalDocuments.map((doc, idx) => (
+                                                                                    <a
+                                                                                        key={`${doc.fileName}-${idx}`}
+                                                                                        href={`data:application/pdf;base64,${doc.fileBase64}`}
+                                                                                        download={doc.fileName || `additional-${idx + 1}.pdf`}
+                                                                                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 rounded"
+                                                                                    >
+                                                                                        <DownloadIcon className="w-4 h-4" /> {doc.fileName || `Document ${idx + 1}`}
+                                                                                    </a>
+                                                                                ))}
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -254,11 +349,19 @@ const AdministrativeView: React.FC = () => {
                                                             </div>
                                                         </div>
                                                         <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-                                                            <div>
-                                                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status Action</label>
-                                                                <select value={rec.status} onChange={e => handleStatusChange(sub.id, rec.id, e.target.value as SubmissionStatus)} className="w-full p-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors">
-                                                                    {Object.values(SubmissionStatus).map(s => <option key={s} value={s}>{s}</option>)}
-                                                                </select>
+                                                            <div className="flex flex-row gap-2 sm:gap-3">
+                                                                <button
+                                                                    onClick={() => setStudentMessageModal({ submissionId: sub.id, recognitionId: rec.id, text: rec.studentMessage || '' })}
+                                                                    className="w-full px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
+                                                                >
+                                                                    Message to Student
+                                                                </button>
+                                                                <button
+                                                                    onClick={() => setProfModal({ submissionId: sub.id, recognitionId: rec.id, text: rec.notes || '' })}
+                                                                    className="w-full px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-colors"
+                                                                >
+                                                                    Submit to Professor {rec.tumCourse.professorName ? `(${rec.tumCourse.professorName})` : ''}
+                                                                </button>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -304,6 +407,29 @@ const AdministrativeView: React.FC = () => {
                 </main>
             </div>
         </div>
+        {studentMessageModal && (
+            <Modal
+                title="Message to Student"
+                description="Ask the student for more information."
+                value={studentMessageModal.text}
+                onChange={text => setStudentMessageModal({ ...studentMessageModal, text })}
+                onClose={() => setStudentMessageModal(null)}
+                onSubmit={handleStudentMessageSend}
+                submitLabel="Send"
+            />
+        )}
+        {profModal && (
+            <Modal
+                title="Submit to Professor"
+                description="Provide context for the professor. Notes will be shared."
+                value={profModal.text}
+                onChange={text => setProfModal({ ...profModal, text })}
+                onClose={() => setProfModal(null)}
+                onSubmit={handleProfessorSubmit}
+                submitLabel="Submit"
+            />
+        )}
+        </>
     );
 };
 

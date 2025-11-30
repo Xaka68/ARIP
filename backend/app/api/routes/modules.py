@@ -34,9 +34,10 @@ def create_module(module: ModuleCreate, db: Session = Depends(get_db)) -> Module
         title=module.title,
         credits=module.credits,
         description=module.description,
+        professor_name=module.professor_name,
+        professor_id=module.professor_id,
     )
     db.add(record)
     db.commit()
     db.refresh(record)
     return record
-

@@ -38,7 +38,7 @@ export const api = {
   updateRecognition: (
     submissionId: string,
     recognitionId: string,
-    payload: Partial<Pick<RecognitionGroup, 'status' | 'notes' | 'analysis'>>,
+    payload: Partial<Pick<RecognitionGroup, 'status' | 'notes' | 'analysis' | 'studentMessage' | 'professorSubmission' | 'additionalDocuments' | 'studentResponse'>>,
   ) =>
     request<StudentSubmission>(`/api/submissions/${submissionId}/recognitions/${recognitionId}`, {
       method: 'PATCH',

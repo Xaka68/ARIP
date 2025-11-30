@@ -64,7 +64,9 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
                 id: module.id,
                 moduleNo: module.moduleNo,
                 title: module.title,
-                credits: module.credits.toString()
+                credits: module.credits.toString(),
+                professorName: module.professorName || '',
+                professorId: module.professorId || '',
             }
         });
         setShowDropdown(false);
