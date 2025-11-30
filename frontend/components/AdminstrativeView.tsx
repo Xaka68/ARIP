@@ -5,13 +5,8 @@ import { ChevronDownIcon } from './Icons';
 import StatusStepper from './StatusStepper';
 import { api } from '../services/api';
 
-const formatStudentName = (info: StudentSubmission['personalInfo']) => {
-    if (info.firstNames || info.lastNames) {
-        return `${info.firstNames} ${info.lastNames}`.trim();
-    }
-    // Legacy fallback for older submissions
-    return (info as any).name ?? '';
-};
+const formatStudentName = (info: StudentSubmission['personalInfo']) =>
+    `${info.firstNames} ${info.lastNames}`.trim();
 
 const SimilarityCircle: React.FC<{ score: number }> = ({ score }) => {
     const circumference = 2 * Math.PI * 16;
@@ -221,7 +216,7 @@ const AdministrativeView: React.FC = () => {
                                                                 </div>
                                                                 
                                                                 <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 flex-grow">
-                                                                    <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Extracted Text (per course)</p>
+                                                                    <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Student Notes</p>
                                                                     <div className="p-2 bg-gray-50 dark:bg-gray-900 rounded text-xs text-gray-600 dark:text-gray-400 h-32 overflow-y-auto border border-gray-200 dark:border-gray-700 space-y-2">
                                                                         {rec.oldCourses.map((oc, i) => (
                                                                             <div key={oc.id}>
@@ -229,7 +224,7 @@ const AdministrativeView: React.FC = () => {
                                                                                     {oc.title || `Course ${i+1}`}
                                                                                 </div>
                                                                                 <div className="whitespace-pre-wrap">
-                                                                                    {oc.documentText || "No text extracted."}
+                                                                                    {(oc.studentNotes && oc.studentNotes.trim()) ? oc.studentNotes : "-"}
                                                                                 </div>
                                                                             </div>
                                                                         ))}
@@ -239,17 +234,22 @@ const AdministrativeView: React.FC = () => {
                                                         </div>
                                                         
                                                         <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                                <div>
-                                                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status Action</label>
-                                                                    <select value={rec.status} onChange={e => handleStatusChange(sub.id, rec.id, e.target.value as SubmissionStatus)} className="w-full p-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors">
-                                                                        {Object.values(SubmissionStatus).map(s => <option key={s} value={s}>{s}</option>)}
-                                                                    </select>
-                                                                </div>
-                                                                <div>
-                                                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Internal Notes</label>
-                                                                    <input type="text" placeholder="Add notes for student or staff..." value={rec.notes || ''} onChange={e => handleNotesChange(sub.id, rec.id, e.target.value)} className="w-full p-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors"/>
-                                                                </div>
+                                                            <div>
+                                                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Notes</label>
+                                                                <textarea
+                                                                    placeholder="Add notes for student or staff..."
+                                                                    value={rec.notes || ''}
+                                                                    onChange={e => handleNotesChange(sub.id, rec.id, e.target.value)}
+                                                                    className="w-full p-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors resize-y min-h-[80px]"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                                            <div>
+                                                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Status Action</label>
+                                                                <select value={rec.status} onChange={e => handleStatusChange(sub.id, rec.id, e.target.value as SubmissionStatus)} className="w-full p-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors">
+                                                                    {Object.values(SubmissionStatus).map(s => <option key={s} value={s}>{s}</option>)}
+                                                                </select>
                                                             </div>
                                                         </div>
                                                     </div>

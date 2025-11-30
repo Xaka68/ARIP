@@ -12,6 +12,7 @@ class Course(BaseModel):
     credits: str
     originalGrade: Optional[str] = None
     documentText: Optional[str] = None
+    studentNotes: Optional[str] = Field(default=None, max_length=500)
 
 
 class TumCourse(BaseModel):

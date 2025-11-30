@@ -3,7 +3,6 @@ import { RecognitionGroup, Course, TUMModule } from '../types';
 import {
   PlusCircleIcon,
   TrashIcon,
-  SparklesIcon,
   UploadIcon,
   CheckCircleIcon,
   ChevronDownIcon,
@@ -27,32 +26,6 @@ const LoadingSpinner: React.FC = () => (
     </div>
 );
 
-const SimilarityCircle: React.FC<{ score: number }> = ({ score }) => {
-    const circumference = 2 * Math.PI * 20;
-    const offset = circumference - (score / 100) * circumference;
-    const color = score > 75 ? 'stroke-green-500' : score > 50 ? 'stroke-yellow-500' : 'stroke-red-500';
-
-    return (
-        <div className="relative flex items-center justify-center w-20 h-20 flex-shrink-0">
-            <svg className="absolute w-full h-full" viewBox="0 0 44 44">
-                <circle className="stroke-gray-300 dark:stroke-gray-600" strokeWidth="3" fill="transparent" r="20" cx="22" cy="22" />
-                <circle
-                    className={`transform -rotate-90 origin-center transition-all duration-1000 ease-out ${color}`}
-                    strokeWidth="3"
-                    strokeDasharray={circumference}
-                    strokeDashoffset={offset}
-                    strokeLinecap="round"
-                    fill="transparent"
-                    r="20"
-                    cx="22"
-                    cy="22"
-                />
-            </svg>
-            <span className="text-xl font-bold text-gray-700 dark:text-gray-200">{score}</span>
-        </div>
-    );
-};
-
 const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
   group,
   updateGroup,
@@ -60,7 +33,6 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
   groupIndex,
   tumModules,
 }) => {
-    const [isAnalyzing, setIsAnalyzing] = useState(false);
     const [uploadingCourses, setUploadingCourses] = useState<Record<string, boolean>>({});
     
     // Searchable Dropdown State
@@ -117,7 +89,7 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
     };
 
     const addOldCourse = () => {
-        const newCourse: Course = { id: crypto.randomUUID(), moduleNo: '', title: '', credits: '', originalGrade: '' };
+        const newCourse: Course = { id: crypto.randomUUID(), moduleNo: '', title: '', credits: '', originalGrade: '', studentNotes: '' };
         updateGroup({ ...group, oldCourses: [...group.oldCourses, newCourse] });
     };
 
@@ -127,45 +99,6 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
         updateGroup({ ...group, oldCourses: updatedCourses });
     };
 
-    const handleCompare = async () => {
-        if (!group.tumCourse.title) {
-             alert("Please select a Target TUM Course from the handbook.");
-             return;
-        }
-        
-        // Check if any documents are uploaded
-        const courseDocuments = group.oldCourses
-            .map(c => c.documentText)
-            .filter(text => text && text.trim().length > 0);
-            
-        if (courseDocuments.length === 0) {
-            alert("Please upload module descriptions for your previous courses before analyzing.");
-            return;
-        }
-
-        // Find TUM Module for description
-        const tumModule = tumModules.find(m => m.id === group.tumCourse.id) || tumModules.find(m => m.moduleNo.toLowerCase() === group.tumCourse.moduleNo.toLowerCase());
-        
-        if (!tumModule) {
-             alert("The selected TUM course could not be found in the handbook. Please re-select the course.");
-             return;
-        }
-
-        setIsAnalyzing(true);
-        try {
-            const result = await api.compareCourses({
-                targetModuleId: tumModule.id,
-                courseDocuments,
-            });
-            updateGroup({ ...group, analysis: result });
-        } catch (error) {
-            console.error(error);
-            alert("Could not get AI analysis. Please try again.");
-        } finally {
-            setIsAnalyzing(false);
-        }
-    };
-    
     const handleCourseFileUpload = async (courseId: string, e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -206,6 +139,20 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
                             <input type="text" placeholder="Credits" value={course.credits} onChange={e => handleOldCourseChange(course.id, 'credits', e.target.value)} className="w-full text-sm p-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-blue-500 focus:border-blue-500"/>
                             <input type="text" placeholder="Course Title" value={course.title} onChange={e => handleOldCourseChange(course.id, 'title', e.target.value)} className="col-span-2 w-full text-sm p-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-blue-500 focus:border-blue-500"/>
                             <input type="text" placeholder="Original Grade" value={course.originalGrade} onChange={e => handleOldCourseChange(course.id, 'originalGrade', e.target.value)} className="col-span-2 w-full text-sm p-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-blue-500 focus:border-blue-500"/>
+                            <div className="col-span-2 space-y-1">
+                                <div className="relative">
+                                    <textarea
+                                        placeholder="Optional Notes"
+                                        value={course.studentNotes ?? ''}
+                                        onChange={e => handleOldCourseChange(course.id, 'studentNotes', e.target.value.slice(0, 500))}
+                                        maxLength={500}
+                                        className="w-full text-sm p-2 pr-16 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md focus:ring-blue-500 focus:border-blue-500 resize-y min-h-[80px]"
+                                    />
+                                    <div className="absolute bottom-2 right-2 text-xs text-gray-500 dark:text-gray-400 bg-white/80 dark:bg-gray-800/80 px-2 rounded">
+                                        {(course.studentNotes?.length ?? 0)}/500
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-gray-600">
                              <label className="flex items-center gap-2 cursor-pointer text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors">
@@ -279,22 +226,7 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
                         </button>
                     </div>
                 )}
-                
-                 {group.analysis && (
-                    <div className="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg flex items-start gap-4 animate-fade-in">
-                        <SimilarityCircle score={group.analysis.similarityScore} />
-                        <div>
-                            <h5 className="font-bold text-blue-800 dark:text-blue-300">Preliminary AI Analysis</h5>
-                            <p className="text-sm text-blue-700 dark:text-blue-200">{group.analysis.analysis}</p>
-                        </div>
-                    </div>
-                )}
             </div>
-        </div>
-        <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-600 flex justify-end">
-             <button onClick={handleCompare} disabled={isAnalyzing} className="flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-lg shadow-sm hover:bg-indigo-700 disabled:bg-indigo-400 transition-colors">
-                <SparklesIcon/> {isAnalyzing ? 'Analyzing All Documents...' : 'Get Preliminary Analysis'}
-            </button>
         </div>
         <button onClick={removeGroup} className="absolute -top-3 -right-3 flex items-center justify-center w-8 h-8 bg-red-500 text-white rounded-full hover:bg-red-600 transition-all shadow-md">
             <TrashIcon className="w-4 h-4" />

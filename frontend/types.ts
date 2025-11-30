@@ -13,6 +13,7 @@ export interface Course {
   credits: string;
   originalGrade?: string;
   documentText?: string;
+  studentNotes?: string;
 }
 
 export enum SubmissionStatus {
