@@ -1,6 +1,7 @@
 
 export interface PersonalInfo {
-  name: string;
+  firstNames: string;
+  lastNames: string;
   matriculationNo: string;
   email: string;
 }

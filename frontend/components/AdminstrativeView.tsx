@@ -5,6 +5,14 @@ import { ChevronDownIcon } from './Icons';
 import StatusStepper from './StatusStepper';
 import { api } from '../services/api';
 
+const formatStudentName = (info: StudentSubmission['personalInfo']) => {
+    if (info.firstNames || info.lastNames) {
+        return `${info.firstNames} ${info.lastNames}`.trim();
+    }
+    // Legacy fallback for older submissions
+    return (info as any).name ?? '';
+};
+
 const SimilarityCircle: React.FC<{ score: number }> = ({ score }) => {
     const circumference = 2 * Math.PI * 16;
     const offset = circumference - (score / 100) * circumference;
@@ -43,7 +51,7 @@ const SubmissionProgressBar: React.FC<{ recognitions: RecognitionGroup[] }> = ({
     );
 };
 
-const SecretaryView: React.FC = () => {
+const AdministrativeView: React.FC = () => {
     const [submissions, setSubmissions] = useState<StudentSubmission[]>([]);
     const [activeSubmissionId, setActiveSubmissionId] = useState<string | null>(null);
     const [expandedRecognitionIds, setExpandedRecognitionIds] = useState<Set<string>>(new Set());
@@ -132,7 +140,7 @@ const SecretaryView: React.FC = () => {
         <div className="container mx-auto p-4 sm:p-6 lg:p-8">
              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 sm:p-6 lg:p-8">
                 <Header 
-                    title="Secretary Dashboard"
+                    title="Course Recognition Dashboard"
                     subtitle="Review and manage student course recognition submissions."
                 />
                 <main className="max-w-5xl mx-auto">
@@ -145,7 +153,7 @@ const SecretaryView: React.FC = () => {
                             <div key={sub.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700">
                                 <button onClick={() => setActiveSubmissionId(activeSubmissionId === sub.id ? null : sub.id)} className="w-full flex justify-between items-center p-4 text-left gap-4 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors rounded-t-xl">
                                     <div className="flex-grow">
-                                        <p className="font-bold text-lg text-gray-900 dark:text-white">{sub.personalInfo.name}</p>
+                                        <p className="font-bold text-lg text-gray-900 dark:text-white">{formatStudentName(sub.personalInfo)}</p>
                                         <p className="text-sm text-gray-500 dark:text-gray-400">Matric. No: {sub.personalInfo.matriculationNo} &bull; Submitted: {new Date(sub.submittedAt).toLocaleDateString()}</p>
                                     </div>
                                     <div className='flex items-center gap-4 flex-shrink-0 w-48'>
@@ -259,4 +267,4 @@ const SecretaryView: React.FC = () => {
     );
 };
 
-export default SecretaryView;
+export default AdministrativeView;

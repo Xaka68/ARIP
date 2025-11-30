@@ -36,7 +36,8 @@ class RecognitionGroup(BaseModel):
 
 
 class PersonalInfo(BaseModel):
-    name: str
+    firstNames: str
+    lastNames: str
     matriculationNo: str
     email: str
 

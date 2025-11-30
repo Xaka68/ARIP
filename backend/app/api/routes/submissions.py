@@ -19,7 +19,7 @@ router = APIRouter(prefix="/submissions", tags=["submissions"])
 def _serialize(submission: Submission) -> SubmissionRead:
     return SubmissionRead(
         id=submission.id,
-        personalInfo=submission.personal_info,
+        personalInfo=_normalize_personal_info(submission.personal_info),
         recognitions=submission.recognitions,
         submittedAt=submission.submitted_at,
         updatedAt=submission.updated_at,
@@ -34,6 +34,23 @@ def list_submissions(db: Session = Depends(get_db)) -> List[SubmissionRead]:
         .all()
     )
     return [_serialize(sub) for sub in subs]
+
+
+def _normalize_personal_info(personal_info: dict) -> dict:
+    """Ensure personal info has first/last names, handling legacy full-name payloads."""
+    normalized = dict(personal_info or {})
+    if "firstNames" not in normalized and "name" in normalized:
+        legacy_name = normalized.get("name", "").strip()
+        parts = legacy_name.split()
+        if len(parts) > 1:
+            normalized["firstNames"] = " ".join(parts[:-1])
+            normalized["lastNames"] = parts[-1]
+        else:
+            normalized["firstNames"] = legacy_name
+            normalized["lastNames"] = ""
+    normalized.setdefault("firstNames", "")
+    normalized.setdefault("lastNames", "")
+    return normalized
 
 
 @router.post("", response_model=SubmissionRead, status_code=status.HTTP_201_CREATED)
@@ -92,4 +109,3 @@ def update_recognition(
     db.commit()
     db.refresh(record)
     return _serialize(record)
-

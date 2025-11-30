@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import StudentView from './components/StudentView';
-import SecretaryView from './components/SecretaryView';
+import AdminstrativeView from './components/AdminstrativeView';
 import { UserIcon, ClipboardCheckIcon, SunIcon, MoonIcon } from './components/Icons';
 import { TUMModule } from './types';
 import { api } from './services/api';
 
 const App: React.FC = () => {
-  const [view, setView] = useState<'student' | 'secretary'>('student');
+  const [view, setView] = useState<'student' | 'admin'>('student');
   const [darkMode, setDarkMode] = useState(false);
   const [tumModules, setTumModules] = useState<TUMModule[]>([]);
   const [modulesError, setModulesError] = useState<string | null>(null);
@@ -57,11 +57,11 @@ const App: React.FC = () => {
                 <span>Student</span>
             </button>
             <button
-                onClick={() => setView('secretary')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${view === 'secretary' ? 'bg-blue-600 text-white shadow-md' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
+                onClick={() => setView('admin')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${view === 'admin' ? 'bg-blue-600 text-white shadow-md' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'}`}
             >
                 <ClipboardCheckIcon className="w-5 h-5" />
-                <span>Secretary</span>
+                <span>Admin</span>
             </button>
         </div>
       </div>
@@ -80,7 +80,7 @@ const App: React.FC = () => {
             )}
           </div>
         )}
-        {view === 'secretary' && <SecretaryView />}
+        {view === 'admin' && <AdminstrativeView />}
       </div>
     </div>
   );

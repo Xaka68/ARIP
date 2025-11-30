@@ -10,9 +10,33 @@ interface StudentViewProps {
   tumModules: TUMModule[];
 }
 
+const normalizePersonalInfo = (data: Partial<PersonalInfo> | null | undefined): PersonalInfo => {
+  const legacyName = (data as any)?.name as string | undefined;
+  let derivedFirstNames = data?.firstNames ?? '';
+  let derivedLastNames = data?.lastNames ?? '';
+
+  if (!derivedFirstNames && legacyName) {
+    const parts = legacyName.trim().split(/\s+/);
+    if (parts.length > 1) {
+      derivedFirstNames = parts.slice(0, -1).join(' ');
+      derivedLastNames = parts.slice(-1).join(' ');
+    } else {
+      derivedFirstNames = legacyName;
+    }
+  }
+
+  return {
+    firstNames: derivedFirstNames,
+    lastNames: derivedLastNames,
+    matriculationNo: data?.matriculationNo ?? '',
+    email: data?.email ?? '',
+  };
+};
+
 const StudentView: React.FC<StudentViewProps> = ({ tumModules }) => {
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo>({
-    name: '',
+    firstNames: '',
+    lastNames: '',
     matriculationNo: '',
     email: '',
   });
@@ -26,7 +50,7 @@ const StudentView: React.FC<StudentViewProps> = ({ tumModules }) => {
       const savedDraft = localStorage.getItem('studentDraft');
       if (savedDraft) {
         const { personalInfo: savedPersonalInfo, recognitions: savedRecognitions } = JSON.parse(savedDraft);
-        if (savedPersonalInfo) setPersonalInfo(savedPersonalInfo);
+        if (savedPersonalInfo) setPersonalInfo(normalizePersonalInfo(savedPersonalInfo));
         if (savedRecognitions) setRecognitions(savedRecognitions);
       }
     } catch (error) {
@@ -44,7 +68,7 @@ const StudentView: React.FC<StudentViewProps> = ({ tumModules }) => {
     }
   }, [personalInfo, recognitions]);
   
-  const isPersonalInfoComplete = personalInfo.name && personalInfo.matriculationNo && personalInfo.email;
+  const isPersonalInfoComplete = personalInfo.firstNames && personalInfo.lastNames && personalInfo.matriculationNo && personalInfo.email;
   const areRecognitionsStarted = recognitions.length > 0 && recognitions.every(r => r.tumCourse.title && r.oldCourses.length > 0 && r.oldCourses.every(o => o.title));
   const progress = isPersonalInfoComplete ? (areRecognitionsStarted ? 100 : 50) : 0;
 
@@ -52,7 +76,8 @@ const StudentView: React.FC<StudentViewProps> = ({ tumModules }) => {
     console.log('%c-- Form Validity Check --', 'color: blue; font-weight: bold;');
     console.log(`Personal info complete: ${isPersonalInfoComplete}`);
     if(!isPersonalInfoComplete) {
-        if(!personalInfo.name) console.log('  - ❌ Name is missing.');
+        if(!personalInfo.firstNames) console.log('  - ❌ First name(s) is missing.');
+        if(!personalInfo.lastNames) console.log('  - ❌ Last name(s) is missing.');
         if(!personalInfo.matriculationNo) console.log('  - ❌ Matriculation No. is missing.');
         if(!personalInfo.email) console.log('  - ❌ Email is missing.');
     }
@@ -95,7 +120,7 @@ const StudentView: React.FC<StudentViewProps> = ({ tumModules }) => {
             recognitions: recognitions.map(r => ({ ...r, status: SubmissionStatus.SUBMITTED })),
         });
 
-        setPersonalInfo({ name: '', matriculationNo: '', email: '' });
+        setPersonalInfo({ firstNames: '', lastNames: '', matriculationNo: '', email: '' });
         setRecognitions([]);
         localStorage.removeItem('studentDraft');
         alert("Application submitted successfully!");
