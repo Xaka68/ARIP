@@ -10,7 +10,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from pydantic import BaseModel
 from pypdf import PdfReader
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.schemas.llm_schema import CompareResponse, ExtractResponse
 
 
@@ -26,8 +26,8 @@ class _ExtractionModel(BaseModel):
 class AIService:
     """LangChain-powered AI helper that currently talks to Gemini but can be swapped later."""
 
-    def __init__(self) -> None:
-        settings = get_settings()
+    def __init__(self, settings: Settings | None = None) -> None:
+        settings = settings or get_settings()
         if settings.ai_provider != "gemini":
             raise ValueError("Only Gemini provider is currently supported.")
 
@@ -137,4 +137,3 @@ class AIService:
             raise ValueError("Unsupported file encoding for extraction.")
 
         raise ValueError("Document appears to be empty.")
-

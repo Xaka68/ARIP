@@ -1,42 +1,31 @@
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
-from app.db.models import Module
-from app.db.session import get_db
+from app.api.deps import get_module_service
 from app.schemas.module_schema import ModuleCreate, ModuleRead
+from app.services.exceptions import ModuleExistsError
+from app.services.module_service import ModuleService
 
 router = APIRouter(prefix="/modules", tags=["modules"])
 
 
 @router.get("", response_model=List[ModuleRead])
-def list_modules(db: Session = Depends(get_db)) -> List[Module]:
-    return db.query(Module).order_by(Module.module_no).all()
+def list_modules(
+    service: ModuleService = Depends(get_module_service),
+) -> List[ModuleRead]:
+    return service.list_modules()
 
 
 @router.post("", response_model=ModuleRead, status_code=status.HTTP_201_CREATED)
-def create_module(module: ModuleCreate, db: Session = Depends(get_db)) -> Module:
-    if (
-        db.query(Module)
-        .filter(Module.module_no.ilike(module.module_no))
-        .first()
-        is not None
-    ):
+def create_module(
+    module: ModuleCreate,
+    service: ModuleService = Depends(get_module_service),
+) -> ModuleRead:
+    try:
+        return service.create_module(module)
+    except ModuleExistsError:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Module with this number already exists.",
-        )
-
-    record = Module(
-        module_no=module.module_no,
-        title=module.title,
-        credits=module.credits,
-        description=module.description,
-    )
-    db.add(record)
-    db.commit()
-    db.refresh(record)
-    return record
-
+        ) from None
