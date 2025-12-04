@@ -12,6 +12,9 @@ class Course(BaseModel):
     credits: str
     originalGrade: Optional[str] = None
     documentText: Optional[str] = None
+    studentNotes: Optional[str] = Field(default=None, max_length=500)
+    professorName: Optional[str] = None
+    professorId: Optional[str] = None
 
 
 class TumCourse(BaseModel):
@@ -19,11 +22,18 @@ class TumCourse(BaseModel):
     moduleNo: str
     title: str
     credits: str
+    professorName: Optional[str] = None
+    professorId: Optional[str] = None
 
 
 class Analysis(BaseModel):
     analysis: str
     similarityScore: int = Field(ge=0, le=100)
+    studentMessage: Optional[str] = None
+    professorRequestMessage: Optional[str] = None
+    professorSubmission: Optional["ProfessorSubmission"] = None
+    additionalDocuments: List["DocumentUpload"] = []
+    studentResponses: List[str] = []
 
 
 class RecognitionGroup(BaseModel):
@@ -35,6 +45,17 @@ class RecognitionGroup(BaseModel):
     notes: Optional[str] = None
 
 
+class ProfessorSubmission(BaseModel):
+    professorName: Optional[str] = None
+    professorId: Optional[str] = None
+    notes: Optional[str] = None
+    submittedAt: Optional[datetime] = None
+
+
+class DocumentUpload(BaseModel):
+    fileName: str
+    fileBase64: str
+
 class PersonalInfo(BaseModel):
     name: str
     matriculationNo: str
@@ -44,10 +65,19 @@ class PersonalInfo(BaseModel):
 class SubmissionBase(BaseModel):
     personalInfo: PersonalInfo
     recognitions: List[RecognitionGroup]
+    gradeTranscript: DocumentUpload
+    gradingSystem: DocumentUpload
+    creditSystem: DocumentUpload
+    additionalNotes: Optional[str] = None
 
 
 class SubmissionCreate(SubmissionBase):
-    pass
+    studentMessage: Optional[str] = None
+    professorRequestMessage: Optional[str] = None
+    professorSubmission: Optional[ProfessorSubmission] = None
+    additionalDocuments: Optional[List[DocumentUpload]] = None
+    studentResponse: Optional[str] = None
+    
 
 
 class SubmissionRead(SubmissionBase):
