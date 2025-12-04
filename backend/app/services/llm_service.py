@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from pypdf import PdfReader
 
 from app.core.config import Settings, get_settings
-from app.schemas.llm_schema import CompareResponse, ExtractResponse
+from app.schemas.llm_dto import CompareResponse, ExtractResponse
 
 
 class _ComparisonModel(BaseModel):

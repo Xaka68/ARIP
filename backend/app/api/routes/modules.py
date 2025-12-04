@@ -3,7 +3,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.api.deps import get_module_service
-from app.schemas.module_schema import ModuleCreate, ModuleRead
+from app.api_dto.module_schema import ModuleCreate, ModuleRead
 from app.services.exceptions import ModuleExistsError
 from app.services.module_service import ModuleService
 

@@ -1,7 +1,7 @@
 from uuid import UUID
 
 from app.repositories.submissions import SubmissionRepository
-from app.schemas.submission_schema import RecognitionUpdate, SubmissionCreate
+from app.api_dto.submission_schema import RecognitionUpdate, SubmissionCreate
 from app.services.exceptions import RecognitionNotFoundError, SubmissionNotFoundError
 
 

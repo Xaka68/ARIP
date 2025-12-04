@@ -1,7 +1,7 @@
 from typing import List
 
 from app.repositories.modules import ModuleRepository
-from app.schemas.module_schema import ModuleCreate
+from app.api_dto.module_dto import ModuleCreate
 from app.services.exceptions import ModuleExistsError
 
 

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.api.deps import get_ai_service, get_module_service
-from app.schemas.llm_schema import CompareRequest, CompareResponse, ExtractRequest, ExtractResponse
+from app.api_dto.llm_schema import CompareRequest, CompareResponse, ExtractRequest, ExtractResponse
 from app.services.llm_service import AIService
 from app.services.module_service import ModuleService
 
