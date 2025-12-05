@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.api.deps import get_submission_service
 from app.db.models import Submission
-from app.api_dto.submission_dto import (
+from app.schemas.submission_dto import (
     RecognitionUpdate,
     SubmissionCreate,
     SubmissionRead,
