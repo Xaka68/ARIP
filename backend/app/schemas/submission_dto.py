@@ -29,6 +29,11 @@ class TumCourse(BaseModel):
 class Analysis(BaseModel):
     analysis: str
     similarityScore: int = Field(ge=0, le=100)
+    studentMessage: Optional[str] = None
+    professorRequestMessage: Optional[str] = None
+    professorSubmission: Optional["ProfessorSubmission"] = None
+    additionalDocuments: List["DocumentUpload"] = []
+    studentResponses: List[str] = []
 
 
 class RecognitionGroup(BaseModel):
@@ -57,6 +62,17 @@ class DocumentUpload(BaseModel):
     fileBase64: str
 
 
+class ProfessorSubmission(BaseModel):
+    professorName: Optional[str] = None
+    professorId: Optional[str] = None
+    notes: Optional[str] = None
+    submittedAt: Optional[datetime] = None
+
+
+class DocumentUpload(BaseModel):
+    fileName: str
+    fileBase64: str
+
 class PersonalInfo(BaseModel):
     firstNames: str
     lastNames: str
@@ -74,7 +90,12 @@ class SubmissionBase(BaseModel):
 
 
 class SubmissionCreate(SubmissionBase):
-    pass
+    studentMessage: Optional[str] = None
+    professorRequestMessage: Optional[str] = None
+    professorSubmission: Optional[ProfessorSubmission] = None
+    additionalDocuments: Optional[List[DocumentUpload]] = None
+    studentResponse: Optional[str] = None
+    
 
 
 class SubmissionRead(SubmissionBase):
