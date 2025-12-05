@@ -3,7 +3,7 @@ from app.db.base import Base
 from sqlalchemy.orm import Session
 
 from app.db.default_data import DEFAULT_MODULES
-from app.db.session import SessionLocal, engine
+from app.db.session import get_engine, get_session_factory
 
 
 def seed_default_modules(db: Session) -> None:
@@ -17,10 +17,10 @@ def seed_default_modules(db: Session) -> None:
 
 
 def init_db() -> None:
-    Base.metadata.create_all(bind=engine)
+    Base.metadata.create_all(bind=get_engine())
+    SessionLocal = get_session_factory()
     db = SessionLocal()
     try:
         seed_default_modules(db)
     finally:
         db.close()
-

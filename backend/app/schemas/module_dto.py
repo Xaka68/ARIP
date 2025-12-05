@@ -8,6 +8,8 @@ class ModuleBase(BaseModel):
     title: str
     credits: int = Field(ge=0, le=30)
     description: str
+    professor_name: str | None = None
+    professor_id: str | None = None
 
 
 class ModuleCreate(ModuleBase):
@@ -25,8 +27,9 @@ class ModuleRead(ModuleBase):
             "title": self.title,
             "credits": self.credits,
             "description": self.description,
+            "professorName": self.professor_name,
+            "professorId": self.professor_id,
         }
 
     class Config:
         from_attributes = True
-

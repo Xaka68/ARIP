@@ -72,7 +72,7 @@ const StatusStepper: React.FC<StatusStepperProps> = ({ status, bare }) => {
     }
 
     return (
-      <div className="flex flex-col items-center text-center w-24">
+      <div className="flex flex-col items-center text-center w-13 flex-shrink-0">
         {icon}
         <p className={`text-xs mt-1 ${textColor}`}>{label}</p>
       </div>
@@ -82,12 +82,12 @@ const StatusStepper: React.FC<StatusStepperProps> = ({ status, bare }) => {
   const Connector = ({ stepIndex }: { stepIndex: number }) => {
     const stepStatus = getStepStatus(stepIndex + 1);
     const connectorColor = stepStatus === 'upcoming' ? 'bg-gray-300 dark:bg-gray-600' : 'bg-blue-600 dark:bg-blue-500';
-    return <div className={`flex-1 h-1 rounded-full ${connectorColor} transition-colors duration-500`}></div>;
+    return <div className={`flex-1 min-w-[20px] h-1 rounded-full ${connectorColor} transition-colors duration-500`}></div>;
   };
 
   return (
     <div className={`w-full flex items-start justify-center ${bare ? '' : 'p-4 bg-gray-100 dark:bg-gray-900/50 rounded-lg'}`}>
-      <div className="flex items-center w-full max-w-sm">
+      <div className="flex items-center justify-center w-full max-w-[420px]">
         <Step stepName={steps[0]} stepIndex={0} />
         <Connector stepIndex={0} />
         <Step stepName={steps[1]} stepIndex={1} />
