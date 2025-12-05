@@ -25,6 +25,10 @@ export const api = {
   createSubmission: (payload: {
     personalInfo: StudentSubmission['personalInfo'];
     recognitions: RecognitionGroup[];
+    gradeTranscript: StudentSubmission['gradeTranscript'];
+    gradingSystem: StudentSubmission['gradingSystem'];
+    creditSystem: StudentSubmission['creditSystem'];
+    additionalNotes?: string;
   }) =>
     request<StudentSubmission>('/api/submissions', {
       method: 'POST',
@@ -34,7 +38,7 @@ export const api = {
   updateRecognition: (
     submissionId: string,
     recognitionId: string,
-    payload: Partial<Pick<RecognitionGroup, 'status' | 'notes' | 'analysis'>>,
+    payload: Partial<Pick<RecognitionGroup, 'status' | 'notes' | 'analysis' | 'studentMessage' | 'professorRequestMessage' | 'professorSubmission' | 'additionalDocuments' | 'studentResponse'>>,
   ) =>
     request<StudentSubmission>(`/api/submissions/${submissionId}/recognitions/${recognitionId}`, {
       method: 'PATCH',
@@ -57,4 +61,3 @@ export const api = {
       }),
     }),
 };
-

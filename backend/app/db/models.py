@@ -33,4 +33,3 @@ class Submission(Base):
     updated_at = Column(
         DateTime(timezone=True), default=datetime.utcnow, onupdate=datetime.utcnow
     )
-

@@ -43,6 +43,23 @@ class RecognitionGroup(BaseModel):
     analysis: Optional[Analysis] = None
     status: str
     notes: Optional[str] = None
+    studentMessage: Optional[str] = None
+    professorRequestMessage: Optional[str] = None
+    professorSubmission: Optional["ProfessorSubmission"] = None
+    additionalDocuments: List["DocumentUpload"] = []
+    studentResponses: List[str] = []
+
+
+class ProfessorSubmission(BaseModel):
+    professorName: Optional[str] = None
+    professorId: Optional[str] = None
+    notes: Optional[str] = None
+    submittedAt: Optional[datetime] = None
+
+
+class DocumentUpload(BaseModel):
+    fileName: str
+    fileBase64: str
 
 
 class ProfessorSubmission(BaseModel):
@@ -57,7 +74,8 @@ class DocumentUpload(BaseModel):
     fileBase64: str
 
 class PersonalInfo(BaseModel):
-    name: str
+    firstNames: str
+    lastNames: str
     matriculationNo: str
     email: str
 
@@ -93,4 +111,8 @@ class RecognitionUpdate(BaseModel):
     status: Optional[str] = None
     notes: Optional[str] = None
     analysis: Optional[Analysis] = None
-
+    studentMessage: Optional[str] = None
+    professorRequestMessage: Optional[str] = None
+    professorSubmission: Optional[ProfessorSubmission] = None
+    additionalDocuments: Optional[List[DocumentUpload]] = None
+    studentResponse: Optional[str] = None

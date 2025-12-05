@@ -1,6 +1,7 @@
 
 export interface PersonalInfo {
-  name: string;
+  firstNames: string;
+  lastNames: string;
   matriculationNo: string;
   email: string;
 }
@@ -12,6 +13,14 @@ export interface Course {
   credits: string;
   originalGrade?: string;
   documentText?: string;
+  studentNotes?: string;
+  professorName?: string | null;
+  professorId?: string | null;
+}
+
+export interface DocumentUpload {
+  fileName: string;
+  fileBase64: string;
 }
 
 export enum SubmissionStatus {
@@ -32,6 +41,16 @@ export interface RecognitionGroup {
   };
   status: SubmissionStatus;
   notes?: string;
+  studentMessage?: string;
+  professorRequestMessage?: string;
+  professorSubmission?: {
+    professorName?: string | null;
+    professorId?: string | null;
+    notes?: string | null;
+    submittedAt?: string;
+  };
+  additionalDocuments?: DocumentUpload[];
+  studentResponses?: string[];
 }
 
 export interface StudentSubmission {
@@ -40,6 +59,10 @@ export interface StudentSubmission {
   updatedAt?: string;
   personalInfo: PersonalInfo;
   recognitions: RecognitionGroup[];
+  gradeTranscript?: DocumentUpload;
+  gradingSystem?: DocumentUpload;
+  creditSystem?: DocumentUpload;
+  additionalNotes?: string;
 }
 
 export interface TUMModule {
@@ -48,4 +71,13 @@ export interface TUMModule {
   title: string;
   description: string;
   credits: number;
+  professorName?: string | null;
+  professorId?: string | null;
+}
+
+export type UserRole = 'student' | 'admin' | 'professor' | 'guest';
+
+export interface AuthUser {
+  emailOrMatriculation: string;
+  role: UserRole;
 }

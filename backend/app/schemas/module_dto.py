@@ -33,4 +33,3 @@ class ModuleRead(ModuleBase):
 
     class Config:
         from_attributes = True
-

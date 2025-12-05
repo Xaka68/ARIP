@@ -4,11 +4,12 @@ interface HeaderProps {
   title: string;
   subtitle: string;
   progress?: number;
+  className?: string;
 }
 
-const Header: React.FC<HeaderProps> = ({ title, subtitle, progress }) => {
+const Header: React.FC<HeaderProps> = ({ title, subtitle, progress, className = '' }) => {
   return (
-    <header className="mb-12">
+    <header className={`mb-12 ${className}`}>
       <h1 className="text-4xl sm:text-5xl font-extrabold text-gray-900 dark:text-white text-center tracking-tight">
         {title}
       </h1>
@@ -30,6 +31,7 @@ const Header: React.FC<HeaderProps> = ({ title, subtitle, progress }) => {
           <div className="flex justify-between text-xs mt-1 text-gray-500 dark:text-gray-400">
               <span>Personal Info</span>
               <span>Course Mapping</span>
+              <span>Documents</span>
               <span>Submit</span>
           </div>
         </div>
