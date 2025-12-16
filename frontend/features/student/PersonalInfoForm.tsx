@@ -1,25 +1,34 @@
-
-import React from 'react';
-import { PersonalInfo } from '../types';
+import React from "react";
+import { PersonalInfo } from "../../types";
 
 interface PersonalInfoFormProps {
   personalInfo: PersonalInfo;
   setPersonalInfo: React.Dispatch<React.SetStateAction<PersonalInfo>>;
 }
 
-const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ personalInfo, setPersonalInfo }) => {
+const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({
+  personalInfo,
+  setPersonalInfo,
+}) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setPersonalInfo(prev => ({ ...prev, [name]: value }));
+    setPersonalInfo((prev) => ({ ...prev, [name]: value }));
   };
 
   return (
     <section className="mb-12">
-      <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">1. Personal Information</h2>
+      <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-3">
+        1. Personal Information
+      </h2>
       <div className="p-6 bg-gray-100 dark:bg-gray-900/50 rounded-xl border border-gray-200 dark:border-gray-700">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label htmlFor="firstNames" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">First name(s)</label>
+            <label
+              htmlFor="firstNames"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
+              First name(s)
+            </label>
             <input
               type="text"
               name="firstNames"
@@ -32,7 +41,12 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ personalInfo, setPe
             />
           </div>
           <div>
-            <label htmlFor="lastNames" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Last name(s)</label>
+            <label
+              htmlFor="lastNames"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
+              Last name(s)
+            </label>
             <input
               type="text"
               name="lastNames"
@@ -45,7 +59,12 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ personalInfo, setPe
             />
           </div>
           <div>
-            <label htmlFor="matriculationNo" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Matriculation No.</label>
+            <label
+              htmlFor="matriculationNo"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
+              Matriculation No.
+            </label>
             <input
               type="text"
               name="matriculationNo"
@@ -58,7 +77,12 @@ const PersonalInfoForm: React.FC<PersonalInfoFormProps> = ({ personalInfo, setPe
             />
           </div>
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
+            <label
+              htmlFor="email"
+              className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1"
+            >
+              Email Address
+            </label>
             <input
               type="email"
               name="email"

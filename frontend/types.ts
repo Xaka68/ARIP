@@ -1,4 +1,3 @@
-
 export interface PersonalInfo {
   firstNames: string;
   lastNames: string;
@@ -24,11 +23,11 @@ export interface DocumentUpload {
 }
 
 export enum SubmissionStatus {
-  SUBMITTED = 'Submitted',
-  IN_REVIEW = 'In Review',
-  NEEDS_INFO = 'Needs Info',
-  ACCEPTED = 'Accepted',
-  REJECTED = 'Rejected',
+  SUBMITTED = "Submitted",
+  IN_REVIEW = "In Review",
+  NEEDS_INFO = "Needs Info",
+  ACCEPTED = "Accepted",
+  REJECTED = "Rejected",
 }
 
 export interface RecognitionGroup {
@@ -50,6 +49,7 @@ export interface RecognitionGroup {
     submittedAt?: string;
   };
   additionalDocuments?: DocumentUpload[];
+  studentResponse?: string;
   studentResponses?: string[];
 }
 
@@ -75,7 +75,7 @@ export interface TUMModule {
   professorId?: string | null;
 }
 
-export type UserRole = 'student' | 'admin' | 'professor' | 'guest';
+export type UserRole = "student" | "admin" | "professor" | "guest";
 
 export interface AuthUser {
   emailOrMatriculation: string;
