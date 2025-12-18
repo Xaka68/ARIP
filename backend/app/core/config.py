@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     )
 
     gemini_api_key: str = Field(validation_alias="GEMINI_API_KEY")
-    gemini_model: str = Field(default="gemini-1.5-flash", validation_alias="GEMINI_MODEL")
+    gemini_model: str = Field(default="gemini-2.5-flash", validation_alias="GEMINI_MODEL")
     ai_provider: str = Field(default="gemini", validation_alias="AI_PROVIDER")
 
     allowed_origins: List[AnyHttpUrl] = Field(
