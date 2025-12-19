@@ -16,8 +16,9 @@ class ModuleData(BaseModel):
 
 # Pydantic Models for Comparison
 class GapAnalysis(BaseModel):
-    missing_topics: List[str] = Field(description="List of strings (Concepts present in TUM but missing in ALL applicant modules)")
-    covered_topics: List[str] = Field(description="List of strings (Concepts covered by at least one applicant module)")
+    covered: List[str] = Field(description="List of strings (Concepts fully covered by the Applicant modules)")
+    partially_covered: List[str] = Field(description="List of strings (Concepts partially covered by the Applicant modules)")
+    not_covered: List[str] = Field(description="List of strings (Concepts present in TUM but not covered in ANY applicant module)")
 
 class WorkloadComparison(BaseModel):
     status: str = Field(description="'Sufficient', 'Insufficient', 'Unclear'")

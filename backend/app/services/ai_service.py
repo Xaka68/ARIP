@@ -60,13 +60,14 @@ class AIService:
                     Instructions:
                     1. Analyze the semantic similarity of the "content" and "intended_learning_outcomes".
                     2. Compare the workload (credits/hours).
-                    3. Identify specific "gaps"—topics required by the TUM module that are missing from  the Applicant module.
+                    3. Identify specific topics and categorize them as: Covered (fully addressed), Partially Covered (addressed partially or with some reservations), or Not Covered (missing from applicant modules).
 
                     Scoring Rules:
                     1. The match_probability represents the percentage of the TARGET module's content covered by the Applicant modules.
-                    2. If the number of missing topics exceeds the number of covered topics, the score MUST be below 50%.
-                    3. If critical topics are missing, the score cannot exceed 70%.
-                    4. Workload: Only penalize the score if the Applicant module has FEWER hours than the TUM module (by more than 20%). Having MORE hours is acceptable and should not be penalized.
+                    2. Only 'Covered' and 'Partially Covered' topics contribute to the match_probability. 'Not Covered' topics reduce the score.
+                    3. If the number of 'Not Covered' topics exceeds the number of 'Covered' topics, the score MUST be below 50%.
+                    4. If critical topics are 'Not Covered', the score cannot exceed 70%.
+                    5. Workload: Only penalize the score if the Applicant module has FEWER hours than the TUM module (by more than 20%). Having MORE hours is acceptable and should not be penalized.
 
                     Input Data 1: TUM Module (Target)
                     {reference_data_str}
