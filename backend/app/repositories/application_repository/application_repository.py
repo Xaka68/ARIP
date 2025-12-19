@@ -116,10 +116,9 @@ class ApplicationAggregateRepository:
     
 
 
-    ##################################### --- Application CRUD --- #####################################
-    def get(
-        self, session: Session, application_id: int, with_children: bool = False
-    ) -> Application | None:
+    ############################################################# --- Application CRUD --- ##################################################################
+    def get(self, session: Session, application_id: int, with_children: bool = False
+            ) -> Application | None:
         stmt = select(Application).where(Application.id == application_id)
         if with_children:
             stmt = stmt.options(
@@ -129,9 +128,8 @@ class ApplicationAggregateRepository:
             )
         return session.execute(stmt).scalar_one_or_none()
 
-    def list(
-        self, session: Session, offset: int = 0, limit: int = 100, with_children: bool = False
-    ) -> list[Application]:
+    def list( self, session: Session, offset: int = 0, limit: int = 100, with_children: bool = False
+             ) -> list[Application]:
         stmt = select(Application).offset(offset).limit(limit)
         if with_children:
             stmt = stmt.options(
@@ -142,20 +140,14 @@ class ApplicationAggregateRepository:
         result = session.execute(stmt)
         return list(result.scalars())
 
-    def create(
-        self, session: Session, payload: ApplicationCreate, commit: bool = True
-    ) -> Application:
+    def create(self, session: Session, payload: ApplicationCreate, commit: bool = True 
+               ) -> Application:
         application = Application(**payload.to_dict())
         session.add(application)
         return self._finalize(session, application, commit)
 
-    def update(
-        self,
-        session: Session,
-        application_id: int,
-        payload: ApplicationUpdate,
-        commit: bool = True,
-    ) -> Application:
+    def update(self, session: Session, application_id: int, payload: ApplicationUpdate, commit: bool = True
+               )-> Application:
         application = self._get_application(session, application_id)
         for key, value in payload.to_dict().items():
             setattr(application, key, value)
@@ -170,12 +162,9 @@ class ApplicationAggregateRepository:
             session.flush()
 
 
-
-
     ##################################### --- ExternalModule CRUD within Application --- #####################################
-    def add_external_module(
-        self, session: Session, application_id: int, payload: ExternalModuleCreate, commit: bool = True,
-    ) -> ExternalModule:
+    def add_external_module( self, session: Session, application_id: int, payload: ExternalModuleCreate, commit: bool = True
+                            ) -> ExternalModule:
         self._get_application(session, application_id)
         module = ExternalModule(application_id=application_id, **payload.to_dict())
         session.add(module)
@@ -184,17 +173,15 @@ class ApplicationAggregateRepository:
     def get_external_module(self, session: Session, application_id: int, module_id: int):
         return self._get_external_module(session, application_id, module_id)
 
-    def update_external_module( 
-        self, session: Session, application_id: int, module_id: int, payload: ExternalModuleUpdate, commit: bool = True,
-    ) -> ExternalModule:
+    def update_external_module(self, session: Session, application_id: int, module_id: int, payload: ExternalModuleUpdate, commit: bool = True
+                               ) -> ExternalModule:
         module = self._get_external_module(session, application_id, module_id)
         for key, value in payload.to_dict().items():
             setattr(module, key, value)
         return self._finalize(session, module, commit)
 
-    def delete_external_module(
-        self, session: Session, application_id: int, module_id: int, commit: bool = True
-    ) -> None:
+    def delete_external_module(self, session: Session, application_id: int, module_id: int, commit: bool = True
+                               ) -> None:
         module = self._get_external_module(session, application_id, module_id)
         session.delete(module)
         if commit:
@@ -204,27 +191,23 @@ class ApplicationAggregateRepository:
 
     ######################################## --- CourseMapping + Feedback within Application --- ########################################
 
-    def add_mapping_with_feedback(
-        self, session: Session, application_id: int, external_module_id: int, tum_module_id: str, 
-        feedback_payload: RecognitionMappingCreate, commit: bool = True,
-    ) -> CourseMapping:
+    def add_mapping_with_feedback( self, session: Session, application_id: int, external_module_id: int, tum_module_id: str, 
+        feedback_payload: RecognitionMappingCreate, commit: bool = True
+        ) -> CourseMapping:
         feedback_mapping = self._create_new_feedback_mapping(session, feedback_payload, commit=False)
-        
         return self._add_mapping(
             session, application_id, external_module_id, tum_module_id, feedback_mapping.id, commit
         )
 
-    def update_course_mapping(
-        self, session: Session, application_id: int, mapping_id: int, payload: CourseMappingUpdate, commit: bool = True,
-    ) -> CourseMapping:
+    def update_course_mapping(self, session: Session, application_id: int, mapping_id: int, payload: CourseMappingUpdate, commit: bool = True
+                              ) -> CourseMapping:
         mapping = self._get_course_mapping(session, application_id, mapping_id)
         for key, value in payload.to_dict().items():
             setattr(mapping, key, value)
         return self._finalize(session, mapping, commit)
 
-    def delete_mapping(
-        self, session: Session, application_id: int, mapping_id: int, commit: bool = True
-    ) -> None:
+    def delete_mapping(self, session: Session, application_id: int, mapping_id: int, commit: bool = True
+                       ) -> None:
         mapping = self._get_course_mapping(session, application_id, mapping_id)
         external_module = mapping.external_module
         feedback = mapping.feedback
@@ -240,17 +223,16 @@ class ApplicationAggregateRepository:
         else:
             session.flush()
 
-    def update_recognition_mapping(
-        self, session: Session, application_id: int, recognition_mapping_id: int, payload: RecognitionMappingUpdate, commit: bool = True,
-    ) -> RecognitionMapping:
+    def update_recognition_mapping(self, session: Session, application_id: int, recognition_mapping_id: int, 
+                                   payload: RecognitionMappingUpdate, commit: bool = True
+                                   ) -> RecognitionMapping:
         recognition_mapping = self._get_recognition_mapping(session, application_id, recognition_mapping_id)
         for key, value in payload.to_dict().items():
             setattr(recognition_mapping, key, value)
         return self._finalize(session, recognition_mapping, commit)
     
-    def delete_recognition_mapping(
-        self, session: Session, application_id: int, recognition_mapping_id: int, commit: bool = True
-    ) -> None:
+    def delete_recognition_mapping(self, session: Session, application_id: int, recognition_mapping_id: int, commit: bool = True
+                                   ) -> None:
         recognition_mapping = self._get_recognition_mapping(session, application_id, recognition_mapping_id)
         session.delete(recognition_mapping)
         if commit:
