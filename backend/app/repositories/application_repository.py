@@ -1,7 +1,4 @@
 from __future__ import annotations
-
-from dataclasses import asdict, dataclass
-from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import select
@@ -11,101 +8,17 @@ from app.db.models import (
     Application,
     CourseMapping,
     ExternalModule,
-    FeedbackMapping,
+    RecognitionMapping,
 )
-
-JSONDict = dict[str, Any]
-
-
-def _non_null_dict(payload: Any) -> dict[str, Any]:
-    """Convert a dataclass to a dict, dropping None values."""
-
-    return {key: value for key, value in asdict(payload).items() if value is not None}
-
-
-# Application payloads
-@dataclass
-class ApplicationCreate:
-    student_id: int
-    grade_transcript: JSONDict
-    grading_system: JSONDict
-    credit_system: JSONDict
-    status: str | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        return _non_null_dict(self)
-
-
-@dataclass
-class ApplicationUpdate:
-    status: str | None = None
-    grade_transcript: JSONDict | None = None
-    grading_system: JSONDict | None = None
-    credit_system: JSONDict | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        return _non_null_dict(self)
-
-
-# External module payloads
-@dataclass
-class ExternalModuleCreate:
-    module_name: str
-    module_description: JSONDict
-    module_code: str | None = None
-    grade: str | None = None
-    extracted_description: str | None = None
-    optional_notes: str | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        return _non_null_dict(self)
-
-
-@dataclass
-class ExternalModuleUpdate:
-    module_name: str | None = None
-    module_code: str | None = None
-    grade: str | None = None
-    extracted_description: str | None = None
-    optional_notes: str | None = None
-    module_description: JSONDict | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        return _non_null_dict(self)
-
-
-# Feedback payloads
-@dataclass
-class FeedbackCreate:
-    ai_similarity_score: Decimal | None = None
-    ai_summary: str | None = None
-    reviewer_comment: str | None = None
-    decision: str | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        return _non_null_dict(self)
-
-
-@dataclass
-class FeedbackUpdate:
-    ai_similarity_score: Decimal | None = None
-    ai_summary: str | None = None
-    reviewer_comment: str | None = None
-    decision: str | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        return _non_null_dict(self)
-
-
-# Course mapping payloads
-@dataclass
-class CourseMappingUpdate:
-    external_module_id: int | None = None
-    tum_module_id: str | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        return _non_null_dict(self)
-
+from app.repositories.dataclasses_for_repositories import (
+    ApplicationCreate,
+    ApplicationUpdate,
+    ExternalModuleCreate,
+    ExternalModuleUpdate,
+    RecognitionMappingCreate,
+    RecognitionMappingUpdate,
+    CourseMappingUpdate,
+)
 
 class ApplicationAggregateRepository:
     """
@@ -150,10 +63,10 @@ class ApplicationAggregateRepository:
     ) -> CourseMapping:
         stmt = (
             select(CourseMapping)
-            .join(ExternalModule)
+            .join(RecognitionMapping)
             .where(
                 CourseMapping.mapping_id == mapping_id,
-                ExternalModule.application_id == application_id,
+                RecognitionMapping.application_id == application_id,
             )
         )
         mapping = session.execute(stmt).scalar_one_or_none()
@@ -163,26 +76,26 @@ class ApplicationAggregateRepository:
             )
         return mapping
 
-    def _get_feedback(
-        self, session: Session, application_id: int, feedback_id: int
-    ) -> FeedbackMapping:
+    def _get_recognition_mapping(
+        self, session: Session, application_id: int, recognition_mapping_id: int
+    ) -> RecognitionMapping:
         stmt = (
-            select(FeedbackMapping)
-            .join(CourseMapping, FeedbackMapping.id == CourseMapping.mapping_id)
+            select(RecognitionMapping)
+            .join(CourseMapping, RecognitionMapping.id == CourseMapping.mapping_id)
             .join(ExternalModule)
             .where(
-                FeedbackMapping.id == feedback_id,
+                RecognitionMapping.id == recognition_mapping_id,
                 ExternalModule.application_id == application_id,
             )
         )
-        feedback = session.execute(stmt).scalar_one_or_none()
-        if feedback is None:
+        recognition_mapping = session.execute(stmt).scalar_one_or_none()
+        if recognition_mapping is None:
             raise ValueError(
-                f"FeedbackMapping {feedback_id} not found for Application {application_id}"
+                f"RecognitionMapping {recognition_mapping_id} not found for Application {application_id}"
             )
-        return feedback
-
-    def _add_mapping(
+        return recognition_mapping
+    
+    def _add_course_mapping(
         self, session: Session, application_id: int, external_module_id: int, tum_module_id: str, feedback_mapping_id: int, commit: bool = True,
     ) -> CourseMapping:
         module = self._get_external_module(session, application_id, external_module_id)
@@ -194,12 +107,14 @@ class ApplicationAggregateRepository:
         session.add(mapping)
         return self._finalize(session, mapping, commit)
     
-    def _create_new_feedback_mapping(
-        self, session: Session, feedback_payload: FeedbackCreate, commit: bool = True,
-    ) -> FeedbackMapping:
-        feedback = FeedbackMapping(**feedback_payload.to_dict())
-        session.add(feedback)
-        return self._finalize(session, feedback, commit)
+    def _create_new_recognition_mapping(
+        self, session: Session, recognition_mapping_payload: RecognitionMappingCreate, commit: bool = True,
+    ) -> RecognitionMapping:
+        recognition_mapping = RecognitionMapping(**recognition_mapping_payload.to_dict())
+        session.add(recognition_mapping)
+        return self._finalize(session, recognition_mapping, commit)
+    
+
 
     ##################################### --- Application CRUD --- #####################################
     def get(
@@ -210,7 +125,7 @@ class ApplicationAggregateRepository:
             stmt = stmt.options(
                 joinedload(Application.external_modules)
                 .joinedload(ExternalModule.course_mappings)
-                .joinedload(CourseMapping.feedback)
+                .joinedload(CourseMapping.recognition_mapping)
             )
         return session.execute(stmt).scalar_one_or_none()
 
@@ -222,7 +137,7 @@ class ApplicationAggregateRepository:
             stmt = stmt.options(
                 joinedload(Application.external_modules)
                 .joinedload(ExternalModule.course_mappings)
-                .joinedload(CourseMapping.feedback)
+                .joinedload(CourseMapping.recognition_mapping)
             )
         result = session.execute(stmt)
         return list(result.scalars())
@@ -253,6 +168,9 @@ class ApplicationAggregateRepository:
             session.commit()
         else:
             session.flush()
+
+
+
 
     ##################################### --- ExternalModule CRUD within Application --- #####################################
     def add_external_module(
@@ -288,7 +206,7 @@ class ApplicationAggregateRepository:
 
     def add_mapping_with_feedback(
         self, session: Session, application_id: int, external_module_id: int, tum_module_id: str, 
-        feedback_payload: FeedbackCreate, commit: bool = True,
+        feedback_payload: RecognitionMappingCreate, commit: bool = True,
     ) -> CourseMapping:
         feedback_mapping = self._create_new_feedback_mapping(session, feedback_payload, commit=False)
         
@@ -296,7 +214,7 @@ class ApplicationAggregateRepository:
             session, application_id, external_module_id, tum_module_id, feedback_mapping.id, commit
         )
 
-    def update_mapping(
+    def update_course_mapping(
         self, session: Session, application_id: int, mapping_id: int, payload: CourseMappingUpdate, commit: bool = True,
     ) -> CourseMapping:
         mapping = self._get_course_mapping(session, application_id, mapping_id)
@@ -322,19 +240,19 @@ class ApplicationAggregateRepository:
         else:
             session.flush()
 
-    def update_feedback(
-        self, session: Session, application_id: int, feedback_id: int, payload: FeedbackUpdate, commit: bool = True,
-    ) -> FeedbackMapping:
-        feedback = self._get_feedback(session, application_id, feedback_id)
+    def update_recognition_mapping(
+        self, session: Session, application_id: int, recognition_mapping_id: int, payload: RecognitionMappingUpdate, commit: bool = True,
+    ) -> RecognitionMapping:
+        recognition_mapping = self._get_recognition_mapping(session, application_id, recognition_mapping_id)
         for key, value in payload.to_dict().items():
-            setattr(feedback, key, value)
-        return self._finalize(session, feedback, commit)
+            setattr(recognition_mapping, key, value)
+        return self._finalize(session, recognition_mapping, commit)
     
-    def delete_feedback(
-        self, session: Session, application_id: int, feedback_id: int, commit: bool = True
+    def delete_recognition_mapping(
+        self, session: Session, application_id: int, recognition_mapping_id: int, commit: bool = True
     ) -> None:
-        feedback = self._get_feedback(session, application_id, feedback_id)
-        session.delete(feedback)
+        recognition_mapping = self._get_recognition_mapping(session, application_id, recognition_mapping_id)
+        session.delete(recognition_mapping)
         if commit:
             session.commit()
         else:

@@ -96,6 +96,10 @@ class Application(Base):
     )
 
     student: Mapped[User] = relationship(back_populates="applications")
+    recognition_mappings : Mapped[list["RecognitionMapping"]] = relationship(
+        back_populates="application", passive_deletes=True,
+        cascade="all, delete-orphan",
+    )
     external_modules: Mapped[list["ExternalModule"]] = relationship(
         back_populates="application",
         cascade="all, delete-orphan",
@@ -157,18 +161,21 @@ class ExternalModule(Base):
     )
 
 
-class FeedbackMapping(Base):
-    """AI/professor feedback associated one-to-many with course mappings."""
+class RecognitionMapping(Base):
+    """AI/professor recognition mapping associated one-to-many with course mappings."""
 
-    __tablename__ = "feedback_mappings"
+    __tablename__ = "recognition_mappings"
     __table_args__ = (
         CheckConstraint(
             "decision IN ('pending','accepted','rejected')",
-            name="ck_feedback_mappings_decision",
+            name="ck_recognition_mappings_decision",
         ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    application_id: Mapped[int] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), nullable=False
+    )
     ai_similarity_score: Mapped[Decimal | None] = mapped_column(Numeric)
     ai_summary: Mapped[str | None] = mapped_column(Text)
     reviewer_comment: Mapped[str | None] = mapped_column(Text)
@@ -183,19 +190,20 @@ class FeedbackMapping(Base):
     )
 
     course_mappings : Mapped[list["CourseMapping"]] = relationship(
-        back_populates="feedback", passive_deletes=True, cascade="all, delete-orphan"
+        back_populates="recognition_mapping", passive_deletes=True, cascade="all, delete-orphan"
     )
+    application : Mapped["Application"] = relationship(back_populates="recognition_mappings")
 
 
 
 
 class CourseMapping(Base):
-    """Associates an external module to a TUM module; shares PK with feedback."""
+    """Associates an external module to a TUM module; shares PK with recognition mapping."""
 
     __tablename__ = "course_mappings"
 
     mapping_id: Mapped[int] = mapped_column(
-        ForeignKey("feedback_mappings.id", ondelete="CASCADE"), primary_key=True
+        ForeignKey("recognition_mappings.id", ondelete="CASCADE"), primary_key=True
     )
     external_module_id: Mapped[int] = mapped_column(
         ForeignKey("external_modules.id", ondelete="CASCADE"), nullable=False
@@ -204,7 +212,7 @@ class CourseMapping(Base):
         ForeignKey("tum_modules.module_id", ondelete="CASCADE"), nullable=False
     )
 
-    feedback: Mapped[FeedbackMapping] = relationship(back_populates="course_mapping")
+    recognition_mapping: Mapped[RecognitionMapping] = relationship(back_populates="course_mapping")
     external_module: Mapped[ExternalModule] = relationship(
         back_populates="course_mappings"
     )
