@@ -1,6 +1,6 @@
 import json
-from core.config import Settings
-from schemas.ai_pydantic import ModuleData, Evaluation
+from app.core.config import Settings
+from app.schemas.ai_pydantic import ModuleData, Evaluation
 
 # Imports for LangChain and Google Gemini
 from langchain_core.prompts import ChatPromptTemplate
@@ -59,14 +59,14 @@ class AIService:
 
                     Instructions:
                     1. Analyze the semantic similarity of the "content" and "intended_learning_outcomes".
-                    2. Compare the workload (credits/hours). Note that a deviation of up to 20% in hours is acceptable.
+                    2. Compare the workload (credits/hours).
                     3. Identify specific "gaps"—topics required by the TUM module that are missing from  the Applicant module.
 
                     Scoring Rules:
                     1. The match_probability represents the percentage of the TARGET module's content covered by the Applicant modules.
                     2. If the number of missing topics exceeds the number of covered topics, the score MUST be below 50%.
                     3. If critical topics are missing, the score cannot exceed 70%.
-                    4. Workload mismatches (>20% difference) should penalize the score.
+                    4. Workload: Only penalize the score if the Applicant module has FEWER hours than the TUM module (by more than 20%). Having MORE hours is acceptable and should not be penalized.
 
                     Input Data 1: TUM Module (Target)
                     {reference_data_str}
