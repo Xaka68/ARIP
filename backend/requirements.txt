@@ -8,4 +8,6 @@ langchain==1.1.2
 langchain-google-genai==4.0.0
 python-dotenv==1.0.1
 pypdf==6.4.0
-
+python-multipart==0.0.21
+python-jose[cryptography]==3.5.0
+passlib[bcrypt]==1.7.4

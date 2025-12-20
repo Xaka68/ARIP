@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     gemini_model: str = Field(default="gemini-2.5-flash", validation_alias="GEMINI_MODEL")
     ai_provider: str = Field(default="gemini", validation_alias="AI_PROVIDER")
 
+    jwt_secret: str = Field(validation_alias="JWT_SECRET")
+    jwt_algorithm: str = Field(default="HS256", validation_alias="JWT_ALGORITHM")
+    access_token_expire_minutes: int = Field(
+        default=30, validation_alias="ACCESS_TOKEN_EXPIRE_MINUTES"
+    )
+
     allowed_origins: List[AnyHttpUrl] = Field(
         default=[
             "http://localhost:5173",
@@ -38,4 +44,3 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()  # type: ignore[call-arg]
-

@@ -3,8 +3,7 @@ from app.db.models import (
     Application,
     CourseMapping,
     ExternalModule,
-    FeedbackMapping,
-    Student,
+    RecognitionMapping,
     TumModule,
     User,
 )
@@ -14,8 +13,7 @@ __all__ = [
     "Application",
     "CourseMapping",
     "ExternalModule",
-    "FeedbackMapping",
-    "Student",
+    "RecognitionMapping",
     "TumModule",
     "User",
 ]

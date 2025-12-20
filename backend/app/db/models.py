@@ -24,14 +24,15 @@ from app.db.base import Base
 
 
 class User(Base):
-    """Auth/account entity shared across roles; links to student profile and applications."""
+    """Auth/account entity shared across roles; stores student matriculation when applicable."""
 
     __tablename__ = "users"
     __table_args__ = (
         CheckConstraint(
-            "role IN ('student','secretary','professor')", name="ck_users_role"
+            "role IN ('student','admin','professor')", name="ck_users_role"
         ),
         UniqueConstraint("email", name="uq_users_email"),
+        UniqueConstraint("matriculation_number", name="uq_users_matriculation_number"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -40,6 +41,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(Text, nullable=False)
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     role: Mapped[str] = mapped_column(String(32), nullable=False)
+    matriculation_number: Mapped[str | None] = mapped_column(Text)
     is_active: Mapped[bool] = mapped_column(
         Boolean, server_default=text("true"), nullable=False
     )
@@ -47,25 +49,7 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
-    student_profile: Mapped["Student"] = relationship(
-        back_populates="user", uselist=False
-    )
     applications: Mapped[list["Application"]] = relationship(back_populates="student")
-
-
-class Student(Base):
-    """Student profile extending a User with matriculation number."""
-
-    __tablename__ = "students"
-    __table_args__ = (
-        UniqueConstraint(
-            "matriculation_number", name="uq_students_matriculation_number"
-        ),
-    )
-
-    student_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
-    matriculation_number: Mapped[str] = mapped_column(Text, nullable=False)
-    user: Mapped[User] = relationship(back_populates="student_profile")
 
 
 class Application(Base):
@@ -128,6 +112,7 @@ class TumModule(Base):
     media: Mapped[str | None] = mapped_column(Text)
     reading_list: Mapped[str | None] = mapped_column(Text)
     courses: Mapped[str | None] = mapped_column(Text)
+    responsible_for_module: Mapped[str | None] = mapped_column(Text)
 
     course_mappings: Mapped[list["CourseMapping"]] = relationship(
         back_populates="tum_module", passive_deletes=True
