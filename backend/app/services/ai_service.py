@@ -7,6 +7,8 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_google_genai import ChatGoogleGenerativeAI
 
+## TODO : Create methods to interact with the AI @Xavier, @Luca @Oumaima
+
 class AIService:
     def __init__(self, settings: Settings):
         self.llm = ChatGoogleGenerativeAI(

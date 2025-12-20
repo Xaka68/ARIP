@@ -1,3 +1,9 @@
+
+# Documentation
+"""Custom exceptions for the application services."""
+
+
+
 class ModuleExistsError(Exception):
     """Raised when attempting to create a module that already exists."""
 

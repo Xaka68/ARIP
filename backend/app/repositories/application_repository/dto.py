@@ -48,14 +48,13 @@ class ApplicationDocumentCreate:
 # External module payloads
 @dataclass
 class ExternalModuleCreate:
-    module_name: str
-    module_description: JSONDict
+    title: str
     file_name: str
     file_data: str
-    module_code: str | None = None
+    moduleNo: str | None = None
     grade: str | None = None
     extracted_description: str | None = None
-    optional_notes: str | None = None
+    student_notes: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)
@@ -63,12 +62,11 @@ class ExternalModuleCreate:
 
 @dataclass
 class ExternalModuleUpdate:
-    module_name: str | None = None
-    module_code: str | None = None
+    title: str | None = None
+    moduleNo: str | None = None
     grade: str | None = None
     extracted_description: str | None = None
-    optional_notes: str | None = None
-    module_description: JSONDict | None = None
+    student_notes: str | None = None
     file_name: str | None = None
     file_data: str | None = None
 

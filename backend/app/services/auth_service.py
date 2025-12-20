@@ -1,6 +1,10 @@
 from __future__ import annotations
 
-"""Authentication service for verifying credentials and issuing JWTs."""
+"""Authentication service for verifying credentials and issuing JWTs.
+
+Provides AuthService used to authenticate users, issue JWT access tokens,
+and register new user accounts.
+"""
 
 from sqlalchemy.orm import Session
 

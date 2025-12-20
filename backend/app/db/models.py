@@ -149,14 +149,14 @@ class ExternalModule(Base):
     application_id: Mapped[int] = mapped_column(
         ForeignKey("applications.id", ondelete="CASCADE"), nullable=False
     )
-    module_code: Mapped[str | None] = mapped_column(Text)
-    module_name: Mapped[str] = mapped_column(Text, nullable=False)
+    moduleNo: Mapped[str | None] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text, nullable=False)
     grade: Mapped[str | None] = mapped_column(Text)
     extracted_description: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
-    optional_notes: Mapped[str | None] = mapped_column(Text)
+    student_notes: Mapped[str | None] = mapped_column(Text)
     file_name: Mapped[str] = mapped_column(String(255), nullable=False)
     file_data: Mapped[str] = mapped_column(Text, nullable=False)
 
