@@ -1,4 +1,9 @@
-import { RecognitionGroup, StudentSubmission, TUMModule } from "../types";
+import {
+  MessageEntry,
+  RecognitionGroup,
+  StudentSubmission,
+  TUMModule,
+} from "../types";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ||
@@ -42,16 +47,15 @@ export const api = {
     payload: Partial<
       Pick<
         RecognitionGroup,
-        | "status"
-        | "notes"
-        | "analysis"
-        | "studentMessage"
-        | "professorRequestMessage"
+        "status" 
+        | "finalized" 
+        | "notes" 
+        | "analysis" 
         | "professorSubmission"
-        | "additionalDocuments"
-        | "studentResponse"
       >
-    >
+    > & {
+      message?: MessageEntry;
+    }
   ) =>
     request<StudentSubmission>(
       `/api/submissions/${submissionId}/recognitions/${recognitionId}`,

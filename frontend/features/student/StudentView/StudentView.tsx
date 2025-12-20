@@ -249,6 +249,8 @@ const StudentView: React.FC<StudentViewProps> = ({
         analyzedRecognitions.push({
           ...analyzed,
           status: SubmissionStatus.SUBMITTED,
+          finalized: false,
+          messages: [],
         });
       }
 
