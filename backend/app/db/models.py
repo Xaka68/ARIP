@@ -66,9 +66,9 @@ class Application(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     student_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, server_default="draft")
-    grade_transcript: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
-    grading_system: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
-    credit_system: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    grade_transcript: Mapped[str] = mapped_column(Text, nullable=False)
+    grading_system: Mapped[str] = mapped_column(Text, nullable=False)
+    credit_system: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -89,6 +89,27 @@ class Application(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    document_data: Mapped["ApplicationDocument"] = relationship(
+        back_populates="application",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
+
+class ApplicationDocument(Base):
+    """Stores application file contents separately from application metadata."""
+
+    __tablename__ = "application_documents"
+
+    application_id: Mapped[int] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), primary_key=True
+    )
+    grade_transcript_data: Mapped[str] = mapped_column(Text, nullable=False)
+    grading_system_data: Mapped[str] = mapped_column(Text, nullable=False)
+    credit_system_data: Mapped[str] = mapped_column(Text, nullable=False)
+
+    application: Mapped[Application] = relationship(back_populates="document_data")
 
 
 class TumModule(Base):
@@ -136,7 +157,8 @@ class ExternalModule(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     optional_notes: Mapped[str | None] = mapped_column(Text)
-    file: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    file_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    file_data: Mapped[str] = mapped_column(Text, nullable=False)
 
     application: Mapped["Application"] = relationship(back_populates="external_modules")
     course_mappings: Mapped[list["CourseMapping"]] = relationship(

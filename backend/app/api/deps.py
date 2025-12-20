@@ -29,7 +29,7 @@ def get_current_user(
     )
     try:
         payload = decode_access_token(token)
-        subject = payload.get("subject")
+        subject = payload.get("sub")
         if subject is None:
             raise credentials_error
         user_id = int(subject)

@@ -6,12 +6,14 @@ from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.db.models import (
     Application,
+    ApplicationDocument,
     CourseMapping,
     ExternalModule,
     RecognitionMapping,
 )
 from app.repositories.application_repository.dto import (
     ApplicationCreate,
+    ApplicationDocumentCreate,
     ApplicationUpdate,
     ExternalModuleCreate,
     ExternalModuleUpdate,
@@ -140,10 +142,44 @@ class ApplicationAggregateRepository:
         result = session.execute(stmt)
         return list(result.scalars())
 
-    def create(self, session: Session, payload: ApplicationCreate, commit: bool = True 
-               ) -> Application:
+    def create(
+        self,
+        session: Session,
+        payload: ApplicationCreate,
+        document_payload: ApplicationDocumentCreate | None = None,
+        commit: bool = True,
+    ) -> Application:
+        """Create an application, optionally with document content."""
+
         application = Application(**payload.to_dict())
         session.add(application)
+        session.flush()
+
+        if document_payload is not None:
+            documents = ApplicationDocument(
+                application_id=application.id, **document_payload.to_dict()
+            )
+            session.add(documents)
+
+        return self._finalize(session, application, commit)
+
+    def create_with_documents(
+        self,
+        session: Session,
+        application_payload: ApplicationCreate,
+        document_payload: ApplicationDocumentCreate,
+        commit: bool = True,
+    ) -> Application:
+        """Create an application and its associated document content."""
+
+        application = Application(**application_payload.to_dict())
+        session.add(application)
+        session.flush()
+
+        documents = ApplicationDocument(
+            application_id=application.id, **document_payload.to_dict()
+        )
+        session.add(documents)
         return self._finalize(session, application, commit)
 
     def update(self, session: Session, application_id: int, payload: ApplicationUpdate, commit: bool = True
@@ -152,6 +188,27 @@ class ApplicationAggregateRepository:
         for key, value in payload.to_dict().items():
             setattr(application, key, value)
         return self._finalize(session, application, commit)
+
+    def set_application_documents(
+        self,
+        session: Session,
+        application_id: int,
+        document_payload: ApplicationDocumentCreate,
+        commit: bool = True,
+    ) -> ApplicationDocument:
+        """Create or replace the document content for an application."""
+
+        application = self._get_application(session, application_id)
+        doc = session.get(ApplicationDocument, application.id)
+        if doc is None:
+            doc = ApplicationDocument(
+                application_id=application.id, **document_payload.to_dict()
+            )
+            session.add(doc)
+        else:
+            for key, value in document_payload.to_dict().items():
+                setattr(doc, key, value)
+        return self._finalize(session, doc, commit)
 
     def delete(self, session: Session, application_id: int, commit: bool = True) -> None:
         application = self._get_application(session, application_id)

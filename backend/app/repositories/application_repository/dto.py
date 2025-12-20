@@ -15,9 +15,9 @@ def _non_null_dict(payload: Any) -> dict[str, Any]:
 @dataclass
 class ApplicationCreate:
     student_id: int
-    grade_transcript: JSONDict
-    grading_system: JSONDict
-    credit_system: JSONDict
+    grade_transcript: str
+    grading_system: str
+    credit_system: str
     status: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -27,9 +27,19 @@ class ApplicationCreate:
 @dataclass
 class ApplicationUpdate:
     status: str | None = None
-    grade_transcript: JSONDict | None = None
-    grading_system: JSONDict | None = None
-    credit_system: JSONDict | None = None
+    grade_transcript: str | None = None
+    grading_system: str | None = None
+    credit_system: str | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        return _non_null_dict(self)
+
+
+@dataclass
+class ApplicationDocumentCreate:
+    grade_transcript_data: str
+    grading_system_data: str
+    credit_system_data: str
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)
@@ -40,6 +50,8 @@ class ApplicationUpdate:
 class ExternalModuleCreate:
     module_name: str
     module_description: JSONDict
+    file_name: str
+    file_data: str
     module_code: str | None = None
     grade: str | None = None
     extracted_description: str | None = None
@@ -57,6 +69,8 @@ class ExternalModuleUpdate:
     extracted_description: str | None = None
     optional_notes: str | None = None
     module_description: JSONDict | None = None
+    file_name: str | None = None
+    file_data: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)
