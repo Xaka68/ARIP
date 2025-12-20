@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import TumModule
-from app.repositories.dataclasses_for_repositories import (
+from app.repositories.tum_modules_repository.dto import (
     TumModuleUpdate,
     TumModulePayload,
 )

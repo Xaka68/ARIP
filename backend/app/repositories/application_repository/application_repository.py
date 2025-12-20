@@ -2,7 +2,7 @@ from __future__ import annotations
 from typing import Any
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.db.models import (
     Application,
@@ -10,7 +10,7 @@ from app.db.models import (
     ExternalModule,
     RecognitionMapping,
 )
-from app.repositories.dataclasses_for_repositories import (
+from app.repositories.application_repository.dto import (
     ApplicationCreate,
     ApplicationUpdate,
     ExternalModuleCreate,
@@ -26,7 +26,7 @@ class ApplicationAggregateRepository:
     ExternalModule, CourseMapping, and FeedbackMapping.
     """
 
-    ############################################  --- Helpers --- ############################################
+    ############################################  --- Helpers --- ##################################################
     def _finalize(self, session: Session, obj: Any, commit: bool) -> Any:
         if commit:
             session.commit()
@@ -122,9 +122,9 @@ class ApplicationAggregateRepository:
         stmt = select(Application).where(Application.id == application_id)
         if with_children:
             stmt = stmt.options(
-                joinedload(Application.external_modules)
-                .joinedload(ExternalModule.course_mappings)
-                .joinedload(CourseMapping.recognition_mapping)
+                    selectinload(Application.external_modules).selectinload(ExternalModule.course_mappings),
+                    selectinload(Application.recognition_mappings),
+                    joinedload(Application.student),
             )
         return session.execute(stmt).scalar_one_or_none()
 
@@ -133,9 +133,9 @@ class ApplicationAggregateRepository:
         stmt = select(Application).offset(offset).limit(limit)
         if with_children:
             stmt = stmt.options(
-                joinedload(Application.external_modules)
-                .joinedload(ExternalModule.course_mappings)
-                .joinedload(CourseMapping.recognition_mapping)
+                    selectinload(Application.external_modules).selectinload(ExternalModule.course_mappings),
+                    selectinload(Application.recognition_mappings),
+                    joinedload(Application.student),
             )
         result = session.execute(stmt)
         return list(result.scalars())
@@ -191,13 +191,16 @@ class ApplicationAggregateRepository:
 
     ######################################## --- CourseMapping + Feedback within Application --- ########################################
 
-    def add_mapping_with_feedback( self, session: Session, application_id: int, external_module_id: int, tum_module_id: str, 
-        feedback_payload: RecognitionMappingCreate, commit: bool = True
+    def add_course_mapping( self, session: Session, application_id: int, external_module_id: int, tum_module_id: str, 
+        recognition_mapping_id, commit: bool = True
         ) -> CourseMapping:
-        feedback_mapping = self._create_new_feedback_mapping(session, feedback_payload, commit=False)
-        return self._add_mapping(
-            session, application_id, external_module_id, tum_module_id, feedback_mapping.id, commit
+        return self._add_course_mapping(
+            session, application_id, external_module_id, tum_module_id, recognition_mapping_id, commit
         )
+    
+    def create_recognition_mapping(self, session: Session, recognition_module_payload: RecognitionMappingCreate,commit: bool = True) -> RecognitionMapping:
+        recognition_mapping = self._create_new_recognition_mapping(session, recognition_module_payload, commit)
+        return recognition_mapping
 
     def update_course_mapping(self, session: Session, application_id: int, mapping_id: int, payload: CourseMappingUpdate, commit: bool = True
                               ) -> CourseMapping:
