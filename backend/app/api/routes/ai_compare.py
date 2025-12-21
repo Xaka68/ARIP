@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
+from typing import List
 
 from app.db.session import get_db
 from app.schemas.ai_dto import Evaluation, ModuleComparisonRequest
@@ -7,7 +8,7 @@ from app.services.ai_service import AIService
 from app.services.tum_module_service import TUMModuleService
 
 router = APIRouter(
-    prefix="/ai/compare",
+    prefix="/compare",
     tags=["ai"],
 )
 
@@ -20,17 +21,23 @@ def compare_modules(
     ai_service: AIService = Depends(AIService),
 ) -> Evaluation:
     """
-    Compare applicant modules against a TUM reference module.
+    Extract structured module data using AI and compare it against
+    a TUM reference module.
     """
+
+    if not payload.raw_texts:
+        raise HTTPException(status_code=400, detail="No raw texts provided")
 
     tum_module = tum_module_service.get_module(session, payload.tum_module_id)
     if not tum_module:
-        raise HTTPException(
-            status_code=404,
-            detail="TUM module not found",
-        )
+        raise HTTPException(status_code=404, detail="TUM module not found")
+
+    extracted_modules = [
+        ai_service.extract_module_data(raw_text)
+        for raw_text in payload.raw_texts
+    ]
 
     return ai_service.compare_module_data(
-        extracted_data=payload.applicant_modules,
+        extracted_data=extracted_modules,
         reference_data=tum_module,
     )

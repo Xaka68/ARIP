@@ -34,7 +34,11 @@ class Evaluation(BaseModel):
 
 class ModuleComparisonRequest(BaseModel):
     tum_module_id: str
-    applicant_modules: List[ModuleData]
+    raw_texts: List[str]
 
-class ModuleExtractionRequest(BaseModel):
+class RawTextExtractionRequest(BaseModel):
     external_modules: List[str]
+
+
+class RawTextExtractionResponse(BaseModel):
+    raw_texts: List[str]
