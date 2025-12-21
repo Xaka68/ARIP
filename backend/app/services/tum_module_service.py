@@ -40,3 +40,20 @@ class TUMModuleService:
                 )
             )
         return results
+    
+    def get_module(self, session: Session, module_id: str) -> TUMModuleRead | None:
+        """Return a single TUM module mapped to frontend schema."""
+
+        module: TumModule | None = self.repo.get(session, module_id)
+        if module is None:
+            return None
+        
+        return TUMModuleRead(
+            id=module.module_id,
+            moduleNo=module.module_id,
+            title=module.title_en or module.title_de or "",
+            description=module.content or "",
+            credits=float(module.credits) if module.credits is not None else 0.0,
+            professorName=module.responsible_for_module,
+            professorId=None,
+        )

@@ -1,6 +1,6 @@
 import json
 from app.core.config import Settings
-from app.schemas.ai_pydantic import ModuleData, Evaluation
+from backend.app.schemas.ai_dto import ModuleData, Evaluation
 
 # Imports for LangChain and Google Gemini
 from langchain_core.prompts import ChatPromptTemplate
