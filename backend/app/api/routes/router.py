@@ -1,5 +1,9 @@
 from fastapi import APIRouter
 
+from app.api.routes import llm, modules, submissions
+
 router = APIRouter()
 
-# TODO: add route registrations here as controllers are implemented
+router.include_router(modules.router)
+router.include_router(submissions.router)
+router.include_router(llm.router)
