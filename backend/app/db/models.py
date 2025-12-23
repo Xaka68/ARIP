@@ -100,6 +100,12 @@ class Application(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    document_data: Mapped["ApplicationDocument"] = relationship(
+        back_populates="application",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
 class ApplicationDocument(Base):
     """Stores application file contents separately from application metadata."""

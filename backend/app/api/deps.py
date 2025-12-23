@@ -41,7 +41,7 @@ def get_submission_service(
     return SubmissionService(db)
 
 def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    token: str = Depends(OAuth2PasswordBearer(tokenUrl="auth/token")),
     session: Session = Depends(get_db),
 ) -> User:
     """Resolve the current user from a JWT access token."""
