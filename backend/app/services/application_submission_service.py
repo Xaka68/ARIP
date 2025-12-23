@@ -13,11 +13,12 @@ from app.repositories.application_repository.dto import (
     RecognitionMappingMessageCreate,
     RecognitionMappingUpdate,
 )
-from app.schemas.submission_dto import (
+from app.api.schemas.submission_dto import (
     MessageEntry,
     RecognitionUpdate,
     SubmissionCreate,
 )
+from app.db.models import Application
 from app.services.exceptions import RecognitionNotFoundError, SubmissionNotFoundError
 
 
@@ -28,10 +29,10 @@ class SubmissionService:
         self.db = db
         self.repo = ApplicationAggregateRepository()
 
-    def list_submissions(self):
+    def list_submissions(self) -> list[Application]:
         return self.repo.list(self.db, with_children=True)
 
-    def create_submission(self, payload: SubmissionCreate):
+    def create_submission(self, payload: SubmissionCreate) -> Application:
         application_payload = ApplicationCreate(
             personal_info=payload.personalInfo.model_dump(),
             grade_transcript=payload.gradeTranscript.model_dump()
@@ -55,7 +56,7 @@ class SubmissionService:
                 status=recognition.status,
                 finalized=recognition.finalized,
                 notes=recognition.notes,
-                professor_submission=recognition.professorSubmission.model_dump()
+                professor_submission=recognition.professorSubmission.model_dump(mode="json")
                 if recognition.professorSubmission
                 else None,
                 ai_similarity_score=analysis.similarityScore if analysis else None,
@@ -76,7 +77,7 @@ class SubmissionService:
                     grade=course.originalGrade,
                     extracted_text=course.documentText,
                     student_notes=course.studentNotes,
-                    document_upload=course.documentUpload.model_dump()
+                    document_upload=course.documentUpload.model_dump(mode="json")
                     if course.documentUpload
                     else None,
                 )
@@ -90,14 +91,17 @@ class SubmissionService:
                 self.repo.add_course_mapping(self.db, mapping_payload, commit=False)
 
         self.db.commit()
-        return self.repo.get(self.db, application.id, with_children=True)
+        refreshed = self.repo.get(self.db, application.id, with_children=True)
+        if refreshed is None:
+            raise SubmissionNotFoundError
+        return refreshed
 
     def update_recognition(
         self,
         submission_id: int,
         recognition_id: int,
         payload: RecognitionUpdate,
-    ):
+    ) -> Application:
         if self.repo.get(self.db, submission_id) is None:
             raise SubmissionNotFoundError
 
@@ -106,7 +110,7 @@ class SubmissionService:
             status=payload.status,
             finalized=payload.finalized,
             notes=payload.notes,
-            professor_submission=payload.professorSubmission.model_dump()
+            professor_submission=payload.professorSubmission.model_dump(mode="json")
             if payload.professorSubmission
             else None,
             ai_similarity_score=analysis.similarityScore if analysis else None,
@@ -124,7 +128,10 @@ class SubmissionService:
             self._add_message(recognition_id, payload.message)
 
         self.db.commit()
-        return self.repo.get(self.db, submission_id, with_children=True)
+        refreshed = self.repo.get(self.db, submission_id, with_children=True)
+        if refreshed is None:
+            raise SubmissionNotFoundError
+        return refreshed
 
     def _add_message(self, recognition_id: int, message: MessageEntry) -> None:
         attachments = (
