@@ -1,7 +1,6 @@
-from backend.app.api.routes import external_module_extraction
 from fastapi import APIRouter
 
-from app.api.routes import modules, ai_compare
+from app.api.routes import modules, ai_compare, external_module_extraction
 from app.api.routes.user_routes import auth, users
 
 router = APIRouter()

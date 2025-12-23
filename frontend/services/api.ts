@@ -1,4 +1,5 @@
 import {
+  Evaluation,
   MessageEntry,
   RecognitionGroup,
   StudentSubmission,
@@ -65,22 +66,22 @@ export const api = {
       }
     ),
   compareCourses: (payload: {
-    targetModuleId: string;
-    courseDocuments: string[];
+    tumModuleId: string;
+    rawTextExternalModules: string[];
   }) =>
-    request<{ analysis: string; similarityScore: number }>("/api/ai/compare", {
+    request<Evaluation>("/api/ai/compare", {
       method: "POST",
       body: JSON.stringify({
-        targetModuleId: payload.targetModuleId,
-        courseDocuments: payload.courseDocuments,
+        tum_module_id: payload.tumModuleId,
+        raw_text_external_modules: payload.rawTextExternalModules,
       }),
     }),
-  extractCourseText: (payload: { fileBase64: string; mimeType: string }) =>
-    request<{ text: string }>("/api/ai/extract", {
+  extractCourseText: (payload: { externalModuleDocument: string; mimeType: string }) =>
+    request<{ raw_text_external_module: string }>("/api/extract", {
       method: "POST",
       body: JSON.stringify({
-        fileBase64: payload.fileBase64,
-        mimeType: payload.mimeType,
+        external_module_document: payload.externalModuleDocument,
+        mime_type: payload.mimeType,
       }),
     }),
 };

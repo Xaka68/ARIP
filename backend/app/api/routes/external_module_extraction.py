@@ -1,5 +1,4 @@
-from fastapi import APIRouter, Depends
-from typing import List
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.schemas.ai_dto import ExternalModulesExtractionRequest, ExternalModulesExtractionResponse
 from app.services.extraction_service import ExtractionService
@@ -19,6 +18,10 @@ def extract_raw_text(
     Extract raw text from external module sources (PDFs, URLs, files).
     """
 
-    raw_text_external_module = extraction_service.extract_text(payload.external_module_document)
-
-    return ExternalModulesExtractionResponse(raw_text_external_module=raw_text_external_module)
+    try:
+        raw_text_external_module = extraction_service.extract_text_stub(
+            payload.external_module_document, payload.mime_type
+        )
+        return ExternalModulesExtractionResponse(raw_text_external_module=raw_text_external_module)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc

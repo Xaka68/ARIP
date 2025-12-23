@@ -88,3 +88,19 @@ export interface AuthUser {
   emailOrMatriculation: string;
   role: UserRole;
 }
+
+export interface Evaluation {
+  match_probability: number;
+  recommendation: "Approve" | "Review Required" | "Reject";
+  reasoning: string;
+  gap_analysis: {
+    covered: string[];
+    partially_covered: string[];
+    not_covered: string[];
+  };
+  workload_comparison: {
+    status: "Sufficient" | "Insufficient" | "Unclear";
+    details: string;
+  };
+}
+
