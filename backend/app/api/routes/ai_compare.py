@@ -8,7 +8,7 @@ from app.services.ai_service import AIService
 from app.services.tum_module_service import TUMModuleService
 
 router = APIRouter(
-    prefix="/compare",
+    prefix="ai/compare",
     tags=["ai"],
 )
 
@@ -33,8 +33,8 @@ def compare_modules(
         raise HTTPException(status_code=404, detail="TUM module not found")
 
     extracted_modules = [
-        ai_service.extract_module_data(raw_text)
-        for raw_text in payload.raw_texts
+        ai_service.extract_module_data(raw_text_external_module)
+        for raw_text_external_module in payload.raw_text_external_modules
     ]
 
     return ai_service.compare_module_data(
