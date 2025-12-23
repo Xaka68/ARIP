@@ -24,12 +24,12 @@ from app.db.base import Base
 
 
 class User(Base):
-    """Auth/account entity shared across roles; links to student profile and applications."""
+    """Auth/account entity shared across roles; stores student matriculation when applicable."""
 
     __tablename__ = "users"
     __table_args__ = (
         CheckConstraint(
-            "role IN ('student','secretary','professor')", name="ck_users_role"
+            "role IN ('student','admin','professor')", name="ck_users_role"
         ),
         UniqueConstraint("email", name="uq_users_email"),
     )
@@ -100,6 +100,20 @@ class Application(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+
+class ApplicationDocument(Base):
+    """Stores application file contents separately from application metadata."""
+
+    __tablename__ = "application_documents"
+
+    application_id: Mapped[int] = mapped_column(
+        ForeignKey("applications.id", ondelete="CASCADE"), primary_key=True
+    )
+    grade_transcript_data: Mapped[str] = mapped_column(Text, nullable=False)
+    grading_system_data: Mapped[str] = mapped_column(Text, nullable=False)
+    credit_system_data: Mapped[str] = mapped_column(Text, nullable=False)
+
+    application: Mapped[Application] = relationship(back_populates="document_data")
 
 
 class TumModule(Base):
