@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   AuthUser,
+  MessageEntry,
   RecognitionGroup,
   StudentSubmission,
   SubmissionStatus,
@@ -18,6 +19,7 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
   const [submissions, setSubmissions] = useState<StudentSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
   const [decisionModal, setDecisionModal] = useState<{
     submissionId: string;
     recognitionId: string;
@@ -56,12 +58,29 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
     [modules, professorId]
   );
 
+  useEffect(() => {
+    if (myModules.length === 0) {
+      setSelectedCourseId(null);
+      return;
+    }
+    if (!selectedCourseId || !myModules.some((m) => m.id === selectedCourseId)) {
+      setSelectedCourseId(myModules[0].id);
+    }
+  }, [myModules, selectedCourseId]);
+
+  const selectedModule = useMemo(
+    () => myModules.find((m) => m.id === selectedCourseId) || null,
+    [myModules, selectedCourseId]
+  );
+
   const relevantRecognitions: {
     submission: StudentSubmission;
     rec: RecognitionGroup;
   }[] = useMemo(() => {
+    if (!selectedModule) return [];
     const matches: { submission: StudentSubmission; rec: RecognitionGroup }[] =
       [];
+    const selectedModuleNo = (selectedModule.moduleNo || "").toLowerCase();
     submissions.forEach((sub) => {
       sub.recognitions.forEach((rec) => {
         const recProfId = (
@@ -69,13 +88,24 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
           rec.professorSubmission?.professorId ||
           ""
         ).toLowerCase();
-        if (rec.professorSubmission && recProfId === professorId) {
+        const recModuleId = rec.tumCourse.id;
+        const recModuleNo = (rec.tumCourse.moduleNo || "").toLowerCase();
+        const matchesCourse =
+          recModuleId === selectedModule.id ||
+          (selectedModuleNo && recModuleNo === selectedModuleNo);
+        const isInReview = rec.status === SubmissionStatus.IN_REVIEW;
+        if (
+          isInReview &&
+          rec.professorSubmission &&
+          recProfId === professorId &&
+          matchesCourse
+        ) {
           matches.push({ submission: sub, rec });
         }
       });
     });
     return matches;
-  }, [submissions, professorId]);
+  }, [submissions, professorId, selectedModule]);
 
   const submitDecision = async () => {
     if (!decisionModal) return;
@@ -83,6 +113,7 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
     try {
       const payload = {
         status,
+        finalized: false,
         professorSubmission: {
           professorName: authUser.emailOrMatriculation,
           professorId,
@@ -109,9 +140,15 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
     if (!infoModal) return;
     const { submissionId, recognitionId, text } = infoModal;
     try {
+      const message: MessageEntry = {
+        sender: "professor",
+        text,
+        createdAt: new Date().toISOString(),
+      };
       const payload = {
         status: SubmissionStatus.NEEDS_INFO,
-        professorRequestMessage: text,
+        finalized: false,
+        message,
       };
       const updated = await api.updateRecognition(
         submissionId,
@@ -132,6 +169,8 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
     <>
       <ProfessorLayout
         myModules={myModules}
+        selectedCourseId={selectedCourseId}
+        onSelectCourse={(courseId) => setSelectedCourseId(courseId)}
         relevantRecognitions={relevantRecognitions}
         loading={loading}
         error={error}

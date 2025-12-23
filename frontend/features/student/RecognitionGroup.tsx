@@ -146,7 +146,13 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
       const text = response.text;
 
       const updatedCourses = group.oldCourses.map((c) =>
-        c.id === courseId ? { ...c, documentText: text } : c
+        c.id === courseId
+          ? {
+              ...c,
+              documentText: text,
+              documentUpload: { fileName: file.name, fileBase64: base64 },
+            }
+          : c
       );
       updateGroup({ ...group, oldCourses: updatedCourses });
     } catch (error) {
@@ -248,14 +254,14 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
                 <label className="flex items-center gap-2 cursor-pointer text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors">
                   <UploadIcon className="w-4 h-4" />
                   <span>
-                    {course.documentText
+                    {course.documentUpload
                       ? "Replace Module Description"
                       : "Upload Module Description"}
                   </span>
                   <input
                     type="file"
                     className="hidden"
-                    accept=".pdf,.png,.jpg,.jpeg"
+                    accept="application/pdf"
                     onChange={(e) => handleCourseFileUpload(course.id, e)}
                   />
                 </label>
@@ -265,7 +271,7 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
                       <LoadingSpinner /> Processing...
                     </span>
                   )}
-                  {!uploadingCourses[course.id] && course.documentText && (
+                  {!uploadingCourses[course.id] && course.documentUpload && (
                     <span className="text-green-600 dark:text-green-400 text-xs flex items-center gap-1">
                       <CheckCircleIcon className="w-4 h-4" /> Uploaded
                     </span>
