@@ -10,20 +10,48 @@ import {
 interface StatusStepperProps {
   status: SubmissionStatus;
   bare?: boolean;
+  variant?: "student" | "staff";
+  finalized?: boolean;
 }
 
-const StatusStepper: React.FC<StatusStepperProps> = ({ status, bare }) => {
-  const steps = ["Submitted", "In Review", "Finalized"];
+const StatusStepper: React.FC<StatusStepperProps> = ({
+  status,
+  bare,
+  variant = "student",
+  finalized = false,
+}) => {
+  const steps =
+    variant === "student"
+      ? ["Submitted", "In Review", "Result"]
+      : ["In Review", "Result", "Finalized"];
+  const isDecision =
+    status === SubmissionStatus.ACCEPTED ||
+    status === SubmissionStatus.REJECTED;
+  const revealDecision = variant === "staff" || (finalized && isDecision);
+  const displayStatus =
+    !revealDecision && isDecision ? SubmissionStatus.IN_REVIEW : status;
 
   const getStepStatus = (stepIndex: number) => {
-    const statusIndexMap = {
+    const studentStatusIndexMap = {
       [SubmissionStatus.SUBMITTED]: 0,
       [SubmissionStatus.IN_REVIEW]: 1,
-      [SubmissionStatus.NEEDS_INFO]: 1, // It's part of the review process
+      [SubmissionStatus.NEEDS_INFO]: 1,
       [SubmissionStatus.ACCEPTED]: 2,
       [SubmissionStatus.REJECTED]: 2,
     };
-    const currentStatusIndex = statusIndexMap[status];
+    const staffStatusIndexMap = {
+      [SubmissionStatus.SUBMITTED]: -1,
+      [SubmissionStatus.IN_REVIEW]: 0,
+      [SubmissionStatus.NEEDS_INFO]: 0,
+      [SubmissionStatus.ACCEPTED]: 1,
+      [SubmissionStatus.REJECTED]: 1,
+    };
+    const currentStatusIndex =
+      variant === "student"
+        ? studentStatusIndexMap[displayStatus]
+        : isDecision && finalized
+          ? 2
+          : staffStatusIndexMap[status];
 
     if (stepIndex < currentStatusIndex) return "completed";
     if (stepIndex === currentStatusIndex) return "current";
@@ -49,31 +77,40 @@ const StatusStepper: React.FC<StatusStepperProps> = ({ status, bare }) => {
       textColor = "text-blue-600 dark:text-blue-500 font-semibold";
     } else if (stepStatus === "current") {
       textColor = "font-semibold";
-      switch (status) {
-        case SubmissionStatus.SUBMITTED:
-          icon = (
-            <CheckCircleIcon className="w-8 h-8 text-blue-600 dark:text-blue-500" />
-          );
-          textColor = "text-blue-600 dark:text-blue-500";
-          break;
-        case SubmissionStatus.IN_REVIEW:
-          icon = (
-            <EllipsisHorizontalCircleIcon className="w-8 h-8 text-blue-600 dark:text-blue-500 animate-pulse" />
-          );
-          textColor = "text-blue-600 dark:text-blue-500";
-          break;
-        case SubmissionStatus.NEEDS_INFO:
-          icon = <QuestionMarkCircleIcon className="w-8 h-8 text-yellow-500" />;
-          textColor = "text-yellow-500";
-          break;
-        case SubmissionStatus.ACCEPTED:
-          icon = <CheckCircleIcon className="w-8 h-8 text-green-500" />;
-          textColor = "text-green-500";
-          break;
-        case SubmissionStatus.REJECTED:
-          icon = <XCircleIcon className="w-8 h-8 text-red-500" />;
-          textColor = "text-red-500";
-          break;
+      if (stepName === "Finalized") {
+        icon = (
+          <CheckCircleIcon className="w-8 h-8 text-blue-600 dark:text-blue-500" />
+        );
+        textColor = "text-blue-600 dark:text-blue-500";
+      } else {
+        switch (displayStatus) {
+          case SubmissionStatus.SUBMITTED:
+            icon = (
+              <CheckCircleIcon className="w-8 h-8 text-blue-600 dark:text-blue-500" />
+            );
+            textColor = "text-blue-600 dark:text-blue-500";
+            break;
+          case SubmissionStatus.IN_REVIEW:
+            icon = (
+              <EllipsisHorizontalCircleIcon className="w-8 h-8 text-blue-600 dark:text-blue-500 animate-pulse" />
+            );
+            textColor = "text-blue-600 dark:text-blue-500";
+            break;
+          case SubmissionStatus.NEEDS_INFO:
+            icon = (
+              <QuestionMarkCircleIcon className="w-8 h-8 text-yellow-500" />
+            );
+            textColor = "text-yellow-500";
+            break;
+          case SubmissionStatus.ACCEPTED:
+            icon = <CheckCircleIcon className="w-8 h-8 text-green-500" />;
+            textColor = "text-green-500";
+            break;
+          case SubmissionStatus.REJECTED:
+            icon = <XCircleIcon className="w-8 h-8 text-red-500" />;
+            textColor = "text-red-500";
+            break;
+        }
       }
     } else {
       // upcoming
@@ -85,12 +122,13 @@ const StatusStepper: React.FC<StatusStepperProps> = ({ status, bare }) => {
     }
 
     let label = stepName;
-    if (stepName === "Finalized") {
-      if (status === SubmissionStatus.ACCEPTED) label = "Accepted";
-      else if (status === SubmissionStatus.REJECTED) label = "Rejected";
+    if (stepName === "Result") {
+      if (isDecision && revealDecision) {
+        label = status === SubmissionStatus.ACCEPTED ? "Accepted" : "Rejected";
+      }
     } else if (
       stepName === "In Review" &&
-      status === SubmissionStatus.NEEDS_INFO
+      displayStatus === SubmissionStatus.NEEDS_INFO
     ) {
       label = "Needs Info";
     }

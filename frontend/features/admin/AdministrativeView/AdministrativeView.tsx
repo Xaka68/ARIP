@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import {
+  MessageEntry,
   RecognitionGroup,
   StudentSubmission,
   SubmissionStatus,
@@ -40,6 +41,11 @@ const AdministrativeView: React.FC = () => {
     recognitionId: string;
     text: string;
   } | null>(null);
+  const [finalizeModal, setFinalizeModal] = useState<{
+    submissionId: string;
+    recognitionId: string;
+    text: string;
+  } | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -67,10 +73,11 @@ const AdministrativeView: React.FC = () => {
     );
   };
 
-  const patchRecognitionLocal = (
+  const updateRecognitionLocal = (
     submissionId: string,
     recognitionId: string,
-    patch: Partial<RecognitionGroup>
+    patch: Partial<RecognitionGroup>,
+    message?: MessageEntry
   ) => {
     setSubmissions((prev) =>
       prev.map((sub) => {
@@ -78,7 +85,15 @@ const AdministrativeView: React.FC = () => {
         return {
           ...sub,
           recognitions: sub.recognitions.map((rec) =>
-            rec.id === recognitionId ? { ...rec, ...patch } : rec
+            rec.id === recognitionId
+              ? {
+                  ...rec,
+                  ...patch,
+                  messages: message
+                    ? [...rec.messages, message]
+                    : rec.messages,
+                }
+              : rec
           ),
         };
       })
@@ -93,7 +108,7 @@ const AdministrativeView: React.FC = () => {
     const snapshot = JSON.parse(
       JSON.stringify(submissions)
     ) as StudentSubmission[];
-    patchRecognitionLocal(submissionId, recognitionId, { notes: newNotes });
+    updateRecognitionLocal(submissionId, recognitionId, { notes: newNotes });
     try {
       const updated = await api.updateRecognition(submissionId, recognitionId, {
         notes: newNotes,
@@ -112,14 +127,25 @@ const AdministrativeView: React.FC = () => {
     const snapshot = JSON.parse(
       JSON.stringify(submissions)
     ) as StudentSubmission[];
-    patchRecognitionLocal(submissionId, recognitionId, {
-      studentMessage: text,
-      status: SubmissionStatus.NEEDS_INFO,
-    });
+    const message: MessageEntry = {
+      sender: "admin",
+      text,
+      createdAt: new Date().toISOString(),
+    };
+    updateRecognitionLocal(
+      submissionId,
+      recognitionId,
+      {
+        status: SubmissionStatus.NEEDS_INFO,
+        finalized: false,
+      },
+      message
+    );
     try {
       const updated = await api.updateRecognition(submissionId, recognitionId, {
-        studentMessage: text,
         status: SubmissionStatus.NEEDS_INFO,
+        finalized: false,
+        message,
       });
       syncSubmission(updated);
       setStudentMessageModal(null);
@@ -148,10 +174,12 @@ const AdministrativeView: React.FC = () => {
         submittedAt: new Date().toISOString(),
       },
       status: SubmissionStatus.IN_REVIEW,
+      finalized: false,
     };
-    patchRecognitionLocal(submissionId, recognitionId, {
+    updateRecognitionLocal(submissionId, recognitionId, {
       professorSubmission: payload.professorSubmission,
       status: SubmissionStatus.IN_REVIEW,
+      finalized: false,
     });
     try {
       const updated = await api.updateRecognition(
@@ -164,6 +192,39 @@ const AdministrativeView: React.FC = () => {
     } catch (err) {
       console.error("Failed to submit to professor", err);
       alert("Failed to submit to professor. Please try again.");
+      setSubmissions(snapshot);
+    }
+  };
+
+  const handleFinalizeSubmission = async () => {
+    if (!finalizeModal) return;
+    const { submissionId, recognitionId, text } = finalizeModal;
+    const snapshot = JSON.parse(
+      JSON.stringify(submissions)
+    ) as StudentSubmission[];
+    const message: MessageEntry = {
+      sender: "admin",
+      text,
+      createdAt: new Date().toISOString(),
+    };
+    updateRecognitionLocal(
+      submissionId,
+      recognitionId,
+      {
+        finalized: true,
+      },
+      message
+    );
+    try {
+      const updated = await api.updateRecognition(submissionId, recognitionId, {
+        finalized: true,
+        message,
+      });
+      syncSubmission(updated);
+      setFinalizeModal(null);
+    } catch (err) {
+      console.error("Failed to finalize submission", err);
+      alert("Failed to finalize submission. Please try again.");
       setSubmissions(snapshot);
     }
   };
@@ -193,6 +254,7 @@ const AdministrativeView: React.FC = () => {
         onNotesChange={handleNotesChange}
         onOpenStudentMessageModal={(payload) => setStudentMessageModal(payload)}
         onOpenProfModal={(payload) => setProfModal(payload)}
+        onOpenFinalizeModal={(payload) => setFinalizeModal(payload)}
         onDownloadDocument={downloadDocument}
       />
       {studentMessageModal && (
@@ -217,6 +279,19 @@ const AdministrativeView: React.FC = () => {
           onClose={() => setProfModal(null)}
           onSubmit={handleProfessorSubmit}
           submitLabel="Submit"
+        />
+      )}
+      {finalizeModal && (
+        <Modal
+          title="Finalize Submission"
+          description="Send the final decision to the student."
+          value={finalizeModal.text}
+          onChange={(text) =>
+            setFinalizeModal({ ...finalizeModal, text })
+          }
+          onClose={() => setFinalizeModal(null)}
+          onSubmit={handleFinalizeSubmission}
+          submitLabel="Finalize"
         />
       )}
     </>

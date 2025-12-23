@@ -1,8 +1,12 @@
+from __future__ import annotations
+
 from typing import Any
 from dataclasses import asdict, dataclass
 from decimal import Decimal
+from datetime import datetime
 
 JSONDict = dict[str, Any]
+JSONList = list[JSONDict]
 
 
 
@@ -14,11 +18,12 @@ def _non_null_dict(payload: Any) -> dict[str, Any]:
 
 @dataclass
 class ApplicationCreate:
-    student_id: int
-    grade_transcript: str
-    grading_system: str
-    credit_system: str
-    status: str | None = None
+    personal_info: JSONDict
+    grade_transcript: JSONDict | None = None
+    grading_system: JSONDict | None = None
+    credit_system: JSONDict | None = None
+    additional_notes: str | None = None
+    student_id: int | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)
@@ -26,20 +31,11 @@ class ApplicationCreate:
 
 @dataclass
 class ApplicationUpdate:
-    status: str | None = None
-    grade_transcript: str | None = None
-    grading_system: str | None = None
-    credit_system: str | None = None
-
-    def to_dict(self) -> dict[str, Any]:
-        return _non_null_dict(self)
-
-
-@dataclass
-class ApplicationDocumentCreate:
-    grade_transcript_data: str
-    grading_system_data: str
-    credit_system_data: str
+    personal_info: JSONDict | None = None
+    grade_transcript: JSONDict | None = None
+    grading_system: JSONDict | None = None
+    credit_system: JSONDict | None = None
+    additional_notes: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)
@@ -48,13 +44,13 @@ class ApplicationDocumentCreate:
 # External module payloads
 @dataclass
 class ExternalModuleCreate:
-    title: str
-    file_name: str
-    file_data: str
-    moduleNo: str | None = None
+    module_name: str
+    module_code: str | None = None
+    credits: str | None = None
     grade: str | None = None
-    extracted_description: str | None = None
+    extracted_text: str | None = None
     student_notes: str | None = None
+    document_upload: JSONDict | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)
@@ -62,25 +58,28 @@ class ExternalModuleCreate:
 
 @dataclass
 class ExternalModuleUpdate:
-    title: str | None = None
-    moduleNo: str | None = None
+    module_name: str | None = None
+    module_code: str | None = None
+    credits: str | None = None
     grade: str | None = None
-    extracted_description: str | None = None
+    extracted_text: str | None = None
     student_notes: str | None = None
-    file_name: str | None = None
-    file_data: str | None = None
+    document_upload: JSONDict | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)
 
 
-# Feedback payloads
+# Recognition mapping payloads
 @dataclass
 class RecognitionMappingCreate:
+    tum_module_id: str
+    status: str | None = None
+    finalized: bool | None = None
+    notes: str | None = None
+    professor_submission: JSONDict | None = None
     ai_similarity_score: Decimal | None = None
     ai_summary: str | None = None
-    reviewer_comment: str | None = None
-    decision: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)
@@ -88,10 +87,12 @@ class RecognitionMappingCreate:
 
 @dataclass
 class RecognitionMappingUpdate:
+    status: str | None = None
+    finalized: bool | None = None
+    notes: str | None = None
+    professor_submission: JSONDict | None = None
     ai_similarity_score: Decimal | None = None
     ai_summary: str | None = None
-    reviewer_comment: str | None = None
-    decision: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)
@@ -99,9 +100,20 @@ class RecognitionMappingUpdate:
 
 # Course mapping payloads
 @dataclass
-class CourseMappingUpdate:
-    external_module_id: int | None = None
-    tum_module_id: str | None = None
+class CourseMappingCreate:
+    recognition_mapping_id: int
+    external_module_id: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return _non_null_dict(self)
+
+
+@dataclass
+class RecognitionMappingMessageCreate:
+    sender: str
+    text: str
+    created_at: datetime | None = None
+    attachments: JSONList | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)

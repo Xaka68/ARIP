@@ -4,17 +4,41 @@ from jose import JWTError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
+from app.db.session import get_db
+from app.services.application_submission_service import SubmissionService
+from app.services.ai_service import AIService
+from app.services.extraction_service import ExtractionService
+from app.services.tum_module_service import ModuleService
 from app.core.security import decode_access_token
 from app.db.models import User
-from app.db.session import get_db
 from app.repositories.user_repository.user_repository import UserRepository
 
+def get_settings_dep() -> Settings:
+    return get_settings()
 
-# Placeholder service definitions; implementations will be added later.
+
+def get_db_session(db: Session = Depends(get_db)) -> Session:
+    return db
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
+def get_ai_service(
+    settings: Settings = Depends(get_settings_dep),
+) -> AIService:
+    return AIService(settings)
 
+
+def get_extraction_service() -> ExtractionService:
+    return ExtractionService()
+
+
+def get_module_service(db: Session = Depends(get_db_session)) -> ModuleService:
+    return ModuleService(db)
+
+
+def get_submission_service(
+    db: Session = Depends(get_db_session),
+) -> SubmissionService:
+    return SubmissionService(db)
 
 def get_current_user(
     token: str = Depends(oauth2_scheme),
@@ -54,88 +78,3 @@ def require_role(*roles: str):
         return user
 
     return _require_role
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-"""
-class AIService:
-    ""Stub for AI operations.""
-
-
-class ModuleService:
-    ""Stub for module operations.""
-
-
-class SubmissionService:
-    ""Stub for submission operations."" 
-
-class StudentPDFParsingService:
-    ""Stub for student PDF parsing.""
-
-
-class TUMPDFParsingService:
-    ""Stub for TUM PDF parsing.""
-
-class EmbeddingService:
-    ""Stub for text embedding.""
-
-
-class VectorDatabaseService:
-    ""Stub for vector database operations.""
-
-
-class SummaryGenerationService:
-    ""Stub for summary generation.""
-
-
-def get_settings_dep() -> Settings:
-    return get_settings()
-
-
-def get_ai_service(
-    settings: Settings = Depends(get_settings_dep),
-) -> AIService:
-    # TODO: inject provider-specific configuration
-    return AIService()
-
-
-def get_module_service() -> ModuleService:
-    return ModuleService()
-
-
-def get_submission_service() -> SubmissionService:
-    return SubmissionService()
-
-
-def get_student_parsing_service() -> StudentPDFParsingService:
-    return StudentPDFParsingService()
-
-
-def get_tum_parsing_service() -> TUMPDFParsingService:
-    return TUMPDFParsingService()
-
-
-def get_embedding_service() -> EmbeddingService:
-    return EmbeddingService()
-
-
-def get_vector_db_service() -> VectorDatabaseService:
-    return VectorDatabaseService()
-
-
-def get_summary_service() -> SummaryGenerationService:
-    return SummaryGenerationService()
-
-"""

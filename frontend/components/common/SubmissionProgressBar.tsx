@@ -1,23 +1,19 @@
 import React from "react";
-import { RecognitionGroup, SubmissionStatus } from "../../types";
+import { RecognitionGroup } from "../../types";
 
 const SubmissionProgressBar: React.FC<{ recognitions: RecognitionGroup[] }> = ({
   recognitions,
 }) => {
   const total = recognitions.length;
   if (total === 0) return null;
-  const processed = recognitions.filter(
-    (r) =>
-      r.status === SubmissionStatus.ACCEPTED ||
-      r.status === SubmissionStatus.REJECTED
-  ).length;
+  const processed = recognitions.filter((r) => r.finalized).length;
   const progress = (processed / total) * 100;
 
   return (
     <div className="w-full">
       <div className="flex justify-between mb-1">
         <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
-          Processing Progress
+          Finalization Progress
         </span>
         <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
           {processed} / {total}

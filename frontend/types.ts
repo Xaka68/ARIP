@@ -12,6 +12,7 @@ export interface Course {
   credits: string;
   originalGrade?: string;
   documentText?: string;
+  documentUpload?: DocumentUpload;
   studentNotes?: string;
   professorName?: string | null;
   professorId?: string | null;
@@ -20,6 +21,15 @@ export interface Course {
 export interface DocumentUpload {
   fileName: string;
   fileBase64: string;
+}
+
+export type MessageSender = "student" | "admin" | "professor";
+
+export interface MessageEntry {
+  sender: MessageSender;
+  text: string;
+  createdAt: string;
+  attachments?: DocumentUpload[];
 }
 
 export enum SubmissionStatus {
@@ -39,18 +49,15 @@ export interface RecognitionGroup {
     similarityScore: number;
   };
   status: SubmissionStatus;
+  finalized: boolean;
   notes?: string;
-  studentMessage?: string;
-  professorRequestMessage?: string;
   professorSubmission?: {
     professorName?: string | null;
     professorId?: string | null;
     notes?: string | null;
     submittedAt?: string;
   };
-  additionalDocuments?: DocumentUpload[];
-  studentResponse?: string;
-  studentResponses?: string[];
+  messages: MessageEntry[];
 }
 
 export interface StudentSubmission {

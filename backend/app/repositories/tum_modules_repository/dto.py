@@ -15,6 +15,7 @@ class TumModulePayload:
     level: str | None = None
     total_hours: int | None = None
     module_area: str | None = None
+    professor_name: str | None = None
     description_of_examination_method: str | None = None
     repeat_examination: str | None = None
     prerequisites: str | None = None
@@ -39,6 +40,7 @@ class TumModuleUpdate:
     level: str | None = None
     total_hours: int | None = None
     module_area: str | None = None
+    professor_name: str | None = None
     description_of_examination_method: str | None = None
     repeat_examination: str | None = None
     prerequisites: str | None = None

@@ -31,7 +31,8 @@ const CourseRecognitionForm: React.FC<CourseRecognitionFormProps> = ({
         ],
         tumCourse: { id: "", moduleNo: "", title: "", credits: "" },
         status: SubmissionStatus.SUBMITTED,
-        studentMessage: undefined,
+        finalized: false,
+        messages: [],
         professorSubmission: undefined,
       },
     ]);

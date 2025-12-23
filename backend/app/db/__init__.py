@@ -1,10 +1,11 @@
 from app.db.base import Base
 from app.db.models import (
     Application,
-    ApplicationDocument,
     CourseMapping,
     ExternalModule,
     RecognitionMapping,
+    RecognitionMappingMessage,
+    Student,
     TumModule,
     User,
 )
@@ -12,10 +13,11 @@ from app.db.models import (
 __all__ = [
     "Base",
     "Application",
-    "ApplicationDocument",
     "CourseMapping",
     "ExternalModule",
     "RecognitionMapping",
+    "RecognitionMappingMessage",
+    "Student",
     "TumModule",
     "User",
 ]

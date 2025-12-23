@@ -2,7 +2,6 @@ from __future__ import annotations
 
 """Repository layer for TumModule CRUD operations."""
 
-from dataclasses import asdict, dataclass
 from typing import Any
 from dataclasses import fields
 from sqlalchemy import select
@@ -22,7 +21,7 @@ class TumModuleRepository:
 
     def list(self, session: Session, offset: int = 0, limit: int = 100) -> list[TumModule]:
         result = session.execute(
-            select(TumModule).offset(offset).limit(limit)
+            select(TumModule).order_by(TumModule.module_id).offset(offset).limit(limit)
         )
         return list(result.scalars())
 
@@ -32,13 +31,13 @@ class TumModuleRepository:
         session.commit()
         session.refresh(module)
         return module
-    
+
     def clean_and_create(self, session: Session, data: dict[str, Any]) -> TumModule:
         clean = self._filter_payload(data)
         payload = TumModulePayload(**clean)
         return self.create(session, payload)
 
-    def create(self, session: Session, **kwargs) -> TumModule:
+    def create_from_kwargs(self, session: Session, **kwargs) -> TumModule:
         return self.clean_and_create(session, kwargs)
 
     def update(self, session: Session, module_id: str, payload: TumModuleUpdate) -> TumModule:
