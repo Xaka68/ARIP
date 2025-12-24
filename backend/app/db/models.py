@@ -204,8 +204,11 @@ class RecognitionMapping(Base):
     )
     notes: Mapped[str | None] = mapped_column(Text)
     professor_submission: Mapped[dict[str, Any] | None] = mapped_column(JSON)
-    ai_similarity_score: Mapped[Decimal | None] = mapped_column(Numeric)
-    ai_summary: Mapped[str | None] = mapped_column(Text)
+    evaluation: Mapped[dict[str, Any] | None] = mapped_column(
+        JSON,
+        nullable=True,
+        comment="AI-generated evaluation (match probability, recommendation, gap & workload analysis)",
+    )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

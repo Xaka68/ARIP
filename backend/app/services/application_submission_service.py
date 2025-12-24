@@ -49,7 +49,7 @@ class SubmissionService:
         application = self.repo.create(self.db, application_payload, commit=False)
 
         for recognition in payload.recognitions:
-            analysis = recognition.analysis
+            evaluation = recognition.evaluation
             mapping_payload = RecognitionMappingCreate(
                 tum_module_id=recognition.tumCourse.id
                 or recognition.tumCourse.moduleNo,
@@ -59,8 +59,7 @@ class SubmissionService:
                 professor_submission=recognition.professorSubmission.model_dump(mode="json")
                 if recognition.professorSubmission
                 else None,
-                ai_similarity_score=analysis.similarityScore if analysis else None,
-                ai_summary=analysis.analysis if analysis else None,
+                evaluation=evaluation.model_dump(mode="json") if evaluation else None,
             )
             recognition_mapping = self.repo.create_recognition_mapping(
                 self.db, application.id, mapping_payload, commit=False
@@ -105,7 +104,7 @@ class SubmissionService:
         if self.repo.get(self.db, submission_id) is None:
             raise SubmissionNotFoundError
 
-        analysis = payload.analysis
+        evaluation = payload.evaluation
         update_payload = RecognitionMappingUpdate(
             status=payload.status,
             finalized=payload.finalized,
@@ -113,8 +112,7 @@ class SubmissionService:
             professor_submission=payload.professorSubmission.model_dump(mode="json")
             if payload.professorSubmission
             else None,
-            ai_similarity_score=analysis.similarityScore if analysis else None,
-            ai_summary=analysis.analysis if analysis else None,
+            evaluation=evaluation.model_dump(mode="json") if evaluation else None,
         )
 
         try:

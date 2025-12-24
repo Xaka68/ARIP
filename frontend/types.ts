@@ -44,10 +44,7 @@ export interface RecognitionGroup {
   id: string;
   oldCourses: Course[];
   tumCourse: Course;
-  analysis?: {
-    analysis: string;
-    similarityScore: number;
-  };
+  evaluation?: Evaluation;
   status: SubmissionStatus;
   finalized: boolean;
   notes?: string;
@@ -87,4 +84,39 @@ export type UserRole = "student" | "admin" | "professor" | "guest";
 export interface AuthUser {
   emailOrMatriculation: string;
   role: UserRole;
+}
+
+export interface WorkloadComparison {
+  status: string;
+  details: string;
+}
+
+export interface GapAnalysis {
+  covered: string[];
+  partially_covered: string[];
+  not_covered: string[];
+}
+
+export interface MasteryData {
+  domain: string;
+  score: number;
+}
+
+export interface DynamicAnalysis {
+  mastery_map: MasteryData[];
+  key_insight: string;
+  critical_deviation: string;
+}
+
+export interface Evaluation {
+  match_probability: number;
+  recommendation: string;
+  reasoning: string;
+  gap_analysis: GapAnalysis;
+  workload_comparison: WorkloadComparison;
+  mastery_map?: MasteryData[];
+}
+
+export interface ComparisonResult {
+  evaluation: Evaluation;
 }

@@ -140,10 +140,10 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
     try {
       const base64 = await fileToBase64(file);
       const response = await api.extractCourseText({
-        fileBase64: base64,
+        externalModuleDocument: base64,
         mimeType: file.type,
       });
-      const text = response.text;
+      const text = response.raw_text_external_module;
 
       const updatedCourses = group.oldCourses.map((c) =>
         c.id === courseId

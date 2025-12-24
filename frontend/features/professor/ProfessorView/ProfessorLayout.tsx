@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import Header from "../../../components/layout/Header";
 import StatusStepper from "../../../components/common/StatusStepper";
+import ScoreGauge from "../../../components/evaluation/ScoreGauge";
+import WorkloadCard from "../../../components/evaluation/WorkloadCard";
+import TopicsChart from "../../../components/evaluation/TopicsChart";
+import ReasoningPanel from "../../../components/evaluation/ReasoningPanel";
+
 import {
   ChevronDownIcon,
   DownloadIcon,
@@ -294,26 +299,64 @@ const ProfessorLayout: React.FC<ProfessorLayoutProps> = ({
                           </div>
                         </div>
 
-                        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                        <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4 space-y-4">
                           <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
-                            AI Analysis
+                            AI Evaluation
                           </h4>
-                          {rec.analysis ? (
-                            <div className="mt-2 text-sm text-gray-700 dark:text-gray-300">
-                              <p className="whitespace-pre-wrap">
-                                {rec.analysis.analysis}
-                              </p>
-                              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                                Similarity score: {rec.analysis.similarityScore}
-                              </p>
-                            </div>
-                          ) : (
-                            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                              No analysis available.
+
+                          {!rec.evaluation ? (
+                            <p className="text-sm text-gray-500 dark:text-gray-400">
+                              No AI evaluation available.
                             </p>
+                          ) : (
+                            <>
+                              {/* KPI Row */}
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <ScoreGauge
+                                  score={rec.evaluation.match_probability}
+                                  label="Match Probability"
+                                />
+                                <WorkloadCard data={rec.evaluation.workload_comparison} />
+                                <div className="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
+                                  <TopicsChart gapAnalysis={rec.evaluation.gap_analysis} />
+                                </div>
+                              </div>
+
+                              {/* Reasoning */}
+                              <ReasoningPanel text={rec.evaluation.reasoning} />
+
+                              {/* Gap Lists (compact version for dashboard) */}
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                                <div>
+                                  <p className="font-semibold text-green-700 mb-1">Covered</p>
+                                  <ul className="space-y-1">
+                                    {rec.evaluation.gap_analysis.covered.map((t, i) => (
+                                      <li key={i} className="text-gray-700 dark:text-gray-300">• {t}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+
+                                <div>
+                                  <p className="font-semibold text-amber-700 mb-1">Partial</p>
+                                  <ul className="space-y-1">
+                                    {rec.evaluation.gap_analysis.partially_covered.map((t, i) => (
+                                      <li key={i} className="text-gray-700 dark:text-gray-300">• {t}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+
+                                <div>
+                                  <p className="font-semibold text-red-700 mb-1">Not Covered</p>
+                                  <ul className="space-y-1">
+                                    {rec.evaluation.gap_analysis.not_covered.map((t, i) => (
+                                      <li key={i} className="text-gray-700 dark:text-gray-300">• {t}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              </div>
+                            </>
                           )}
                         </div>
-
                         <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
                           <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200">
                             Admin Notes

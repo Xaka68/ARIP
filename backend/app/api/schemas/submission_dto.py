@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import List, Optional
+from app.schemas.ai_dto import Evaluation
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -16,11 +17,6 @@ class MessageEntry(BaseModel):
     text: str
     createdAt: datetime
     attachments: Optional[List[DocumentUpload]] = None
-
-
-class Analysis(BaseModel):
-    analysis: str
-    similarityScore: int = Field(ge=0, le=100)
 
 
 class Course(BaseModel):
@@ -47,7 +43,7 @@ class RecognitionGroup(BaseModel):
     id: str
     oldCourses: List[Course]
     tumCourse: Course
-    analysis: Optional[Analysis] = None
+    evaluation: Optional[Evaluation] = None
     status: str
     finalized: bool = False
     notes: Optional[str] = None
@@ -87,6 +83,6 @@ class RecognitionUpdate(BaseModel):
     status: Optional[str] = None
     finalized: Optional[bool] = None
     notes: Optional[str] = None
-    analysis: Optional[Analysis] = None
+    evaluation: Optional[Evaluation] = None
     professorSubmission: Optional[ProfessorSubmission] = None
     message: Optional[MessageEntry] = None

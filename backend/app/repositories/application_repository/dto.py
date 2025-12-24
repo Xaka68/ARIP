@@ -78,8 +78,7 @@ class RecognitionMappingCreate:
     finalized: bool | None = None
     notes: str | None = None
     professor_submission: JSONDict | None = None
-    ai_similarity_score: Decimal | None = None
-    ai_summary: str | None = None
+    evaluation: JSONDict | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)
@@ -91,8 +90,7 @@ class RecognitionMappingUpdate:
     finalized: bool | None = None
     notes: str | None = None
     professor_submission: JSONDict | None = None
-    ai_similarity_score: Decimal | None = None
-    ai_summary: str | None = None
+    evaluation: JSONDict | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)

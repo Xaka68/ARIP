@@ -30,3 +30,15 @@ class Evaluation(BaseModel):
     reasoning: str = Field(description="Concise explanation of how the combined courses meet or fail the requirements")
     gap_analysis: GapAnalysis
     workload_comparison: WorkloadComparison
+
+
+class ModuleComparisonRequest(BaseModel):
+    tum_module_id: str
+    raw_text_external_modules: List[str]
+
+class ExternalModulesExtractionRequest(BaseModel):
+    external_module_document: str
+    mime_type: str
+
+class ExternalModulesExtractionResponse(BaseModel):
+    raw_text_external_module: str
