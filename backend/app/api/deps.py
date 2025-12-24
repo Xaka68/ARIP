@@ -13,6 +13,7 @@ from app.core.security import decode_access_token
 from app.db.models import User
 from app.repositories.user_repository.user_repository import UserRepository
 
+
 def get_settings_dep() -> Settings:
     return get_settings()
 
@@ -22,13 +23,15 @@ def get_db_session(db: Session = Depends(get_db)) -> Session:
 
 
 def get_ai_service(
-    settings: Settings = Depends(get_settings_dep),
+        settings: Settings = Depends(get_settings_dep),
 ) -> AIService:
     return AIService(settings)
 
 
-def get_extraction_service() -> ExtractionService:
-    return ExtractionService()
+def get_extraction_service(
+        ai_service: AIService = Depends(get_ai_service),
+) -> ExtractionService:
+    return ExtractionService(ai_service)
 
 
 def get_module_service(db: Session = Depends(get_db_session)) -> ModuleService:
@@ -36,13 +39,14 @@ def get_module_service(db: Session = Depends(get_db_session)) -> ModuleService:
 
 
 def get_submission_service(
-    db: Session = Depends(get_db_session),
+        db: Session = Depends(get_db_session),
 ) -> SubmissionService:
     return SubmissionService(db)
 
+
 def get_current_user(
-    token: str = Depends(OAuth2PasswordBearer(tokenUrl="auth/token")),
-    session: Session = Depends(get_db),
+        token: str = Depends(OAuth2PasswordBearer(tokenUrl="auth/token")),
+        session: Session = Depends(get_db),
 ) -> User:
     """Resolve the current user from a JWT access token."""
 

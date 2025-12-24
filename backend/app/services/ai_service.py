@@ -2,11 +2,15 @@ import json
 from app.core.config import Settings
 from app.schemas.ai_dto import ModuleData, Evaluation
 
+import logging
+import base64
+
 # Imports for LangChain and Google Gemini
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_google_genai import ChatGoogleGenerativeAI
-
+from langchain_core.messages import HumanMessage
+logger = logging.getLogger(__name__)
 ## TODO : Create methods to interact with the AI @Xavier, @Luca @Oumaima
 
 class AIService:
@@ -94,3 +98,37 @@ class AIService:
             "applicant_modules_str": applicant_modules_str,
             "format_instructions": parser.get_format_instructions(),
         })
+
+    def perform_visual_ocr(self, image_bytes_list):
+        logger.info(f"Triggering Gemini Visual OCR for {len(image_bytes_list)} images.")
+
+        content_parts = []
+
+        instruction_text = """
+        # Role
+        Act as an Intelligent OCR Engine. You possess deep knowledge of university transcript, module descriptions layouts.
+        
+        # Context
+        The user will provide images or PDF pages of academic module descriptions. These documents may contain complex layouts (multiple columns), watermarks, or visual noise.
+        
+        # Objective
+        Your task is to analyze the provided document, filter out visual noise, and extract all of text.
+        
+        # Guidelines
+        - **Layout Awareness:** Detect multi-column layouts automatically. Read logically (top-down, left-right within columns) rather than strictly line-by-line across the whole page.
+        - **Noise Reduction:** Ignore headers/footers (e.g., "Page 1 of 5"), watermarks, or stamps unless they contain critical grading information.
+        - **Data Integrity:** Do not hallucinate data. If a credit value or text or grade is illegible, mark it as `[Unknown]`.
+        """
+        content_parts.append({"type": "text", "text": instruction_text})
+
+        for img_bytes in image_bytes_list:
+            b64_data = base64.b64encode(img_bytes).decode("utf-8")
+            content_parts.append({
+                "type": "image_url",
+                "image_url": f"data:image/jpeg;base64,{b64_data}"
+            })
+
+        message = HumanMessage(content=content_parts)
+
+        response = self.llm.invoke([message])
+        return response.content
