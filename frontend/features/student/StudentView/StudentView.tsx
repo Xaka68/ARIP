@@ -215,12 +215,12 @@ const StudentView: React.FC<StudentViewProps> = ({
       );
     }
 
-    const analysis = await api.compareCourses({
-      targetModuleId: tumModule.id,
-      courseDocuments,
+    const evaluation = await api.compareCourses({
+      tumModuleId: tumModule.id,
+      rawTextExternalModules: courseDocuments,
     });
 
-    return { ...rec, analysis };
+    return { ...rec, evaluation };
   };
 
   const handleSubmit = async () => {

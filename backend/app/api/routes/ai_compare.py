@@ -17,7 +17,6 @@ router = APIRouter(
 @router.post("", response_model=Evaluation)
 def compare_modules(
     payload: ModuleComparisonRequest,
-    session: Session = Depends(get_db),
     module_service: ModuleService = Depends(get_module_service),
     ai_service: AIService = Depends(get_ai_service),
 ) -> Evaluation:
@@ -29,7 +28,7 @@ def compare_modules(
     if not payload.raw_text_external_modules:
         raise HTTPException(status_code=400, detail="No raw texts provided")
 
-    tum_module = module_service.get_module(session, payload.tum_module_id)
+    tum_module = module_service.get_module(payload.tum_module_id)
     if not tum_module:
         raise HTTPException(status_code=404, detail="TUM module not found")
 

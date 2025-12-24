@@ -51,7 +51,7 @@ export const api = {
         "status" 
         | "finalized" 
         | "notes" 
-        | "analysis" 
+        | "evaluation" 
         | "professorSubmission"
       >
     > & {

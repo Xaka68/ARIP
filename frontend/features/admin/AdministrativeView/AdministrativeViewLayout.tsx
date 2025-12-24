@@ -213,16 +213,16 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                             </ul>
                           </div>
 
-                          {rec.analysis && (
-                            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800/50">
-                              <p className="text-sm text-blue-800 dark:text-blue-200">
-                                <span className="font-bold block mb-2">
-                                  AI Analysis:
-                                </span>
-                                {rec.analysis.analysis}
-                              </p>
-                            </div>
-                          )}
+                          {rec.evaluation && (
+                          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800/50">
+                            <p className="text-sm text-blue-800 dark:text-blue-200">
+                              <span className="font-bold block mb-2">
+                                AI Reasoning:
+                              </span>
+                              {rec.evaluation.reasoning}
+                            </p>
+                          </div>
+                        )}
                         </div>
 
                         <div className="flex flex-col gap-4">
@@ -230,13 +230,21 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                             <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
                               Similarity
                             </span>
-                            {rec.analysis ? (
-                              <SimilarityCircle
-                                score={rec.analysis.similarityScore}
-                              />
-                            ) : (
-                              <span className="text-sm text-gray-400">N/A</span>
-                            )}
+                            {rec.evaluation ? (
+                            <SimilarityCircle score={rec.evaluation && (
+                            <div className={`px-3 py-1 rounded-full text-xs font-bold text-white
+                              ${rec.evaluation.match_probability >= 80 ? "bg-green-600"
+                                : rec.evaluation.match_probability >= 50 ? "bg-amber-500"
+                                : "bg-red-500"}
+                            `}>
+                              {rec.evaluation.recommendation}
+                            </div>
+                          )}
+ />
+                          ) : (
+                            <span className="text-sm text-gray-400">N/A</span>
+                          )}
+
                           </div>
 
                           <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 flex-grow">

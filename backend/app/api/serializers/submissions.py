@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from app.api.schemas.submission_dto import (
-    Analysis,
     Course,
     DocumentUpload,
     MessageEntry,
@@ -17,6 +16,8 @@ from app.db.models import (
     RecognitionMappingMessage,
     TumModule,
 )
+from app.schemas.ai_dto import Evaluation
+
 
 
 def _build_document_upload(payload: dict | None) -> DocumentUpload | None:
@@ -73,12 +74,12 @@ def _serialize_tum_course(module: TumModule | None) -> Course:
 
 
 def _serialize_recognition(mapping: RecognitionMapping) -> RecognitionGroup:
-    analysis = None
-    if mapping.ai_summary is not None or mapping.ai_similarity_score is not None:
-        similarity = int(mapping.ai_similarity_score or 0)
-        analysis = Analysis(
-            analysis=mapping.ai_summary or "",
-            similarityScore=similarity,
+    evaluation = None
+    if mapping.evaluation:
+        evaluation = (
+            Evaluation(**mapping.evaluation)
+            if mapping.evaluation
+            else None
         )
 
     professor_submission = (
@@ -97,7 +98,7 @@ def _serialize_recognition(mapping: RecognitionMapping) -> RecognitionGroup:
         id=str(mapping.id),
         oldCourses=old_courses,
         tumCourse=_serialize_tum_course(mapping.tum_module),
-        analysis=analysis,
+        evaluation=evaluation,
         status=mapping.status,
         finalized=mapping.finalized,
         notes=mapping.notes,
