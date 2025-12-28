@@ -16,14 +16,26 @@ from app.db.models import (
     RecognitionMappingMessage,
     TumModule,
 )
-from app.schemas.ai_dto import Evaluation
-
-
+from app.schemas.ai_dto import CreditSystemTranslation, Evaluation, GradingSystemTranslation
 
 def _build_document_upload(payload: dict | None) -> DocumentUpload | None:
     if not payload:
         return None
-    return DocumentUpload(**payload)
+    safe_payload = {
+        key: payload.get(key)
+        for key in ("fileName", "fileBase64", "mimeType")
+        if key in payload
+    }
+    if "mimeType" not in safe_payload:
+        safe_payload["mimeType"] = "application/pdf"
+    return DocumentUpload(**safe_payload)
+
+
+def _extract_translation(
+    payload: dict | None, model: type
+) -> CreditSystemTranslation | GradingSystemTranslation:
+    translation_payload = payload.get("translation") if payload else None
+    return model(**translation_payload)
 
 
 def _serialize_message(message: RecognitionMappingMessage) -> MessageEntry:
@@ -121,6 +133,8 @@ def serialize_submission(submission: Application) -> SubmissionRead:
         gradeTranscript=_build_document_upload(submission.grade_transcript),
         gradingSystem=_build_document_upload(submission.grading_system),
         creditSystem=_build_document_upload(submission.credit_system),
+        gradingSystemTranslation=_extract_translation(submission.grading_system, GradingSystemTranslation),
+        creditSystemTranslation=_extract_translation(submission.credit_system, CreditSystemTranslation),
         additionalNotes=submission.additional_notes,
         submittedAt=submission.created_at,
         updatedAt=submission.updated_at,

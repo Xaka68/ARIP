@@ -1,5 +1,0 @@
-{
-  "name": "Course Recognition Assistant",
-  "description": "An interactive web application that helps students manage and streamline the course recognition process. It features an n-to-1 course mapping form, document analysis with Gemini, and an option to export the final application as a PDF.",
-  "requestFramePermissions": []
-}

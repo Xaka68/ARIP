@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import List, Optional
-from app.schemas.ai_dto import Evaluation
+from app.schemas.ai_dto import CreditSystemTranslation, Evaluation, GradingSystemTranslation
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class DocumentUpload(BaseModel):
     fileName: str
     fileBase64: str
+    mimeType: str = "application/pdf"
 
 
 class MessageEntry(BaseModel):
@@ -64,6 +65,8 @@ class SubmissionBase(BaseModel):
     gradeTranscript: Optional[DocumentUpload] = None
     gradingSystem: Optional[DocumentUpload] = None
     creditSystem: Optional[DocumentUpload] = None
+    gradingSystemTranslation: GradingSystemTranslation
+    creditSystemTranslation: CreditSystemTranslation
     additionalNotes: Optional[str] = None
 
 

@@ -147,7 +147,7 @@ const StudentSubmissions: React.FC<StudentSubmissionsProps> = ({
       const converted: DocumentUpload[] = [];
       for (const file of files) {
         const fileBase64 = await fileToBase64(file);
-        converted.push({ fileName: file.name, fileBase64 });
+        converted.push({ fileName: file.name, fileBase64, mimeType: file.type });
       }
       setPendingDocs((prev) => ({
         ...prev,

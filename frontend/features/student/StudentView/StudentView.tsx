@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import {
   AuthUser,
+  CreditSystemTranslation,
   DocumentUpload,
+  GradingSystemTranslation,
   PersonalInfo,
   RecognitionGroup,
   SubmissionStatus,
@@ -186,14 +188,23 @@ const StudentView: React.FC<StudentViewProps> = ({
 
   const runPreliminaryAnalysis = async (
     rec: RecognitionGroup,
-    idx: number
+    idx: number,
+    offset: number,
+    creditTranslation: CreditSystemTranslation,
+    gradingTranslation: GradingSystemTranslation
   ): Promise<RecognitionGroup> => {
-    setProcessingIndex(idx + 1);
-    const courseDocuments = rec.oldCourses
-      .map((c) => c.documentText)
-      .filter((text): text is string => !!text && text.trim().length > 0);
+    setProcessingIndex(offset + idx + 1);
+    const externalModules = rec.oldCourses
+      .filter((course) => course.documentText && course.documentText.trim().length > 0)
+      .map((course) => ({
+        rawText: course.documentText as string,
+        moduleTitle: course.title,
+        moduleCode: course.moduleNo,
+        studentCredits: course.credits,
+        studentGrade: course.originalGrade,
+      }));
 
-    if (courseDocuments.length === 0) {
+    if (externalModules.length === 0) {
       throw new Error(
         `Mapping ${
           idx + 1
@@ -217,7 +228,9 @@ const StudentView: React.FC<StudentViewProps> = ({
 
     const evaluation = await api.compareCourses({
       tumModuleId: tumModule.id,
-      rawTextExternalModules: courseDocuments,
+      externalModules,
+      creditSystemTranslation: creditTranslation,
+      gradingSystemTranslation: gradingTranslation,
     });
 
     return { ...rec, evaluation };
@@ -239,13 +252,32 @@ const StudentView: React.FC<StudentViewProps> = ({
 
     setSubmissionError(null);
     setSubmissionSuccess(false);
-    setProcessingTotal(recognitions.length);
+    const translationSteps = 2;
+    setProcessingTotal(recognitions.length + translationSteps);
     setProcessingIndex(0);
     setIsSubmitting(true);
     try {
+      const creditTranslation = await api.translateCreditSystem({
+        documentBase64: creditSystem!.fileBase64,
+        mimeType: creditSystem!.mimeType || "application/pdf",
+      });
+      setProcessingIndex(1);
+
+      const gradingTranslation = await api.translateGradingSystem({
+        documentBase64: gradingSystem!.fileBase64,
+        mimeType: gradingSystem!.mimeType || "application/pdf",
+      });
+      setProcessingIndex(2);
+
       const analyzedRecognitions: RecognitionGroup[] = [];
       for (let i = 0; i < recognitions.length; i++) {
-        const analyzed = await runPreliminaryAnalysis(recognitions[i], i);
+        const analyzed = await runPreliminaryAnalysis(
+          recognitions[i],
+          i,
+          translationSteps,
+          creditTranslation,
+          gradingTranslation
+        );
         analyzedRecognitions.push({
           ...analyzed,
           status: SubmissionStatus.SUBMITTED,
@@ -260,6 +292,8 @@ const StudentView: React.FC<StudentViewProps> = ({
         gradeTranscript: gradeTranscript!,
         gradingSystem: gradingSystem!,
         creditSystem: creditSystem!,
+        gradingSystemTranslation: gradingTranslation,
+        creditSystemTranslation: creditTranslation,
         additionalNotes: additionalNotes || undefined,
       });
 

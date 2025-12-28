@@ -37,7 +37,7 @@ const SubmissionOverlay: React.FC<SubmissionOverlayProps> = ({
               Submitting your application
             </h3>
             <p className="text-sm text-gray-600 dark:text-gray-300">
-              Processing course recognition mappings...
+              Processing credit/grading systems and course mappings...
             </p>
             <div className="w-full bg-blue-100 dark:bg-blue-900/40 rounded-full h-2.5">
               <div

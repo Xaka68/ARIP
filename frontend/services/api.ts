@@ -1,5 +1,7 @@
 import {
+  CreditSystemTranslation,
   Evaluation,
+  GradingSystemTranslation,
   MessageEntry,
   RecognitionGroup,
   StudentSubmission,
@@ -35,6 +37,8 @@ export const api = {
     gradeTranscript: StudentSubmission["gradeTranscript"];
     gradingSystem: StudentSubmission["gradingSystem"];
     creditSystem: StudentSubmission["creditSystem"];
+    gradingSystemTranslation?: GradingSystemTranslation;
+    creditSystemTranslation?: CreditSystemTranslation;
     additionalNotes?: string;
   }) =>
     request<StudentSubmission>("/api/submissions", {
@@ -67,13 +71,29 @@ export const api = {
     ),
   compareCourses: (payload: {
     tumModuleId: string;
-    rawTextExternalModules: string[];
+    externalModules: {
+      rawText: string;
+      moduleTitle?: string;
+      moduleCode?: string;
+      studentCredits?: string;
+      studentGrade?: string;
+    }[];
+    creditSystemTranslation?: CreditSystemTranslation;
+    gradingSystemTranslation?: GradingSystemTranslation;
   }) =>
     request<Evaluation>("/api/ai/compare", {
       method: "POST",
       body: JSON.stringify({
         tum_module_id: payload.tumModuleId,
-        raw_text_external_modules: payload.rawTextExternalModules,
+        external_modules: payload.externalModules.map((module) => ({
+          raw_text: module.rawText,
+          module_title: module.moduleTitle,
+          module_code: module.moduleCode,
+          student_credits: module.studentCredits,
+          student_grade: module.studentGrade,
+        })),
+        credit_system_translation: payload.creditSystemTranslation,
+        grading_system_translation: payload.gradingSystemTranslation,
       }),
     }),
   extractCourseText: (payload: { externalModuleDocument: string; mimeType: string }) =>
@@ -81,6 +101,22 @@ export const api = {
       method: "POST",
       body: JSON.stringify({
         external_module_document: payload.externalModuleDocument,
+        mime_type: payload.mimeType,
+      }),
+    }),
+  translateCreditSystem: (payload: { documentBase64: string; mimeType: string }) =>
+    request<CreditSystemTranslation>("/api/ai/system-translation/credit", {
+      method: "POST",
+      body: JSON.stringify({
+        document_base64: payload.documentBase64,
+        mime_type: payload.mimeType,
+      }),
+    }),
+  translateGradingSystem: (payload: { documentBase64: string; mimeType: string }) =>
+    request<GradingSystemTranslation>("/api/ai/system-translation/grading", {
+      method: "POST",
+      body: JSON.stringify({
+        document_base64: payload.documentBase64,
         mime_type: payload.mimeType,
       }),
     }),
