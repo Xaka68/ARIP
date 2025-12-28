@@ -24,7 +24,7 @@ const DocumentUploadField: React.FC<DocumentUploadFieldProps> = ({
     }
     try {
       const fileBase64 = await fileToBase64(file);
-      onChange({ fileName: file.name, fileBase64 });
+      onChange({ fileName: file.name, fileBase64, mimeType: file.type });
     } catch (err) {
       console.error(err);
       alert("Could not read the file. Please try again.");

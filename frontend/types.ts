@@ -21,6 +21,7 @@ export interface Course {
 export interface DocumentUpload {
   fileName: string;
   fileBase64: string;
+  mimeType?: string;
 }
 
 export type MessageSender = "student" | "admin" | "professor";
@@ -66,6 +67,8 @@ export interface StudentSubmission {
   gradeTranscript?: DocumentUpload;
   gradingSystem?: DocumentUpload;
   creditSystem?: DocumentUpload;
+  gradingSystemTranslation?: GradingSystemTranslation;
+  creditSystemTranslation?: CreditSystemTranslation;
   additionalNotes?: string;
 }
 
@@ -115,6 +118,35 @@ export interface Evaluation {
   gap_analysis: GapAnalysis;
   workload_comparison: WorkloadComparison;
   mastery_map?: MasteryData[];
+  module_calculations?: ModuleCalculationSummary[];
+}
+
+export interface CreditSystemTranslation {
+  summary: string;
+  ects_formula: string;
+  calculation_steps: string[];
+  assumptions?: string[];
+}
+
+export interface GradingSystemTranslation {
+  summary: string;
+  tum_formula: string;
+  calculation_steps: string[];
+  assumptions?: string[];
+}
+
+export interface CalculationDetails {
+  formula: string;
+  steps: string[];
+  result?: string | number;
+  assumptions?: string[];
+}
+
+export interface ModuleCalculationSummary {
+  module_id?: string;
+  title_original?: string;
+  credits_calculation?: CalculationDetails;
+  grade_calculation?: CalculationDetails;
 }
 
 export interface ComparisonResult {

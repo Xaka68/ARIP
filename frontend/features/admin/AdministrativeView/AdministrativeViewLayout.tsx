@@ -7,7 +7,7 @@ import {
 import StatusStepper from "../../../components/common/StatusStepper";
 import SubmissionProgressBar from "../../../components/common/SubmissionProgressBar";
 import SimilarityCircle from "../../../components/common/SimilarityCircle";
-import { Course, StudentSubmission, SubmissionStatus } from "../../../types";
+import {CalculationDetails, Course, ModuleCalculationSummary, StudentSubmission, SubmissionStatus} from "../../../types";
 
 interface AdministrativeViewLayoutProps {
   submissions: StudentSubmission[];
@@ -100,6 +100,101 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
     (submission) => !isArchivedSubmission(submission)
   );
   const archivedSubmissions = submissions.filter(isArchivedSubmission);
+
+  const renderCalculationSteps = (steps?: string[]) => {
+    if (!steps || steps.length === 0) {
+      return (
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          No calculation steps available.
+        </p>
+      );
+    }
+
+    return (
+      <ol className="list-decimal list-inside space-y-1 text-xs text-gray-700 dark:text-gray-300">
+        {steps.map((step, index) => (
+          <li key={`${step}-${index}`}>{step}</li>
+        ))}
+      </ol>
+    );
+  };
+
+  const renderAssumptions = (assumptions?: string[]) => {
+    if (!assumptions || assumptions.length === 0) {
+      return null;
+    }
+    return (
+      <ul className="list-disc list-inside space-y-1 text-[11px] text-gray-600 dark:text-gray-400">
+        {assumptions.map((assumption, index) => (
+          <li key={`${assumption}-${index}`}>{assumption}</li>
+        ))}
+      </ul>
+    );
+  };
+
+  const renderCalculationBlock = (
+    label: string,
+    details?: CalculationDetails | null
+  ) => (
+    <div className="space-y-1">
+      <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">
+        {label}
+      </p>
+      {details ? (
+        <>
+          {details.result && (
+            <div className="text-[11px] text-gray-700 dark:text-gray-300">
+              Result: {details.result}
+            </div>
+          )}
+          <div className="rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-2 py-1 font-mono text-[10px] text-gray-600 dark:text-gray-300">
+            {details.formula}
+          </div>
+          {renderCalculationSteps(details.steps)}
+          {renderAssumptions(details.assumptions)}
+        </>
+      ) : (
+        <p className="text-[11px] text-gray-500 dark:text-gray-400">
+          No calculation available.
+        </p>
+      )}
+    </div>
+  );
+
+  const renderModuleCalculations = (
+    calculations?: ModuleCalculationSummary[]
+  ) => {
+    if (!calculations || calculations.length === 0) {
+      return (
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          No course calculations available.
+        </p>
+      );
+    }
+
+    return (
+      <div className="space-y-3">
+        {calculations.map((calc, index) => (
+          <div
+            key={`${calc.module_id || "module"}-${index}`}
+            className="rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900/40 p-2"
+          >
+            <p className="text-xs font-semibold text-gray-700 dark:text-gray-200 mb-2">
+              {calc.title_original || calc.module_id || `Module ${index + 1}`}
+            </p>
+            <div className="space-y-2">
+              {[
+                { label: "ECTS Credits", value: calc.credits_calculation },
+                { label: "TUM Grade", value: calc.grade_calculation },
+              ].map(({ label, value }) => (
+                <div key={label}>{renderCalculationBlock(label, value)}</div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
 
   const renderSubmissions = (items: StudentSubmission[]) =>
     [...items]
@@ -230,21 +325,36 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                             <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
                               Similarity
                             </span>
-                            {rec.evaluation ? (
-                            <SimilarityCircle score={rec.evaluation && (
-                            <div className={`px-3 py-1 rounded-full text-xs font-bold text-white
-                              ${rec.evaluation.match_probability >= 80 ? "bg-green-600"
-                                : rec.evaluation.match_probability >= 50 ? "bg-amber-500"
-                                : "bg-red-500"}
-                            `}>
-                              {rec.evaluation.recommendation}
+                          {rec.evaluation ? (
+                            <div className="flex flex-col items-center gap-2">
+                              <SimilarityCircle score={rec.evaluation.match_probability} />
+                              <div
+                                className={`px-3 py-1 rounded-full text-xs font-bold text-white ${
+                                  rec.evaluation.match_probability >= 80
+                                    ? "bg-green-600"
+                                    : rec.evaluation.match_probability >= 50
+                                    ? "bg-amber-500"
+                                    : "bg-red-500"
+                                }`}
+                              >
+                                {rec.evaluation.recommendation}
+                              </div>
                             </div>
-                          )}
- />
                           ) : (
                             <span className="text-sm text-gray-400">N/A</span>
                           )}
 
+                          </div>
+
+                          <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                              Course Calculations
+                            </p>
+                            <div className="max-h-64 overflow-y-auto pr-1">
+                              {renderModuleCalculations(
+                                rec.evaluation?.module_calculations
+                              )}
+                            </div>
                           </div>
 
                           <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 flex-grow">
@@ -444,6 +554,101 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                     {sub.additionalNotes}
                   </div>
                 )}
+              </div>
+              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+                <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3">
+                  Document Translations
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-3 bg-gray-50 dark:bg-gray-900/40 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <h5 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                      Credit System Translation
+                    </h5>
+                    {sub.creditSystemTranslation ? (
+                      <div className="max-h-64 overflow-y-auto pr-1 space-y-2 text-xs text-gray-700 dark:text-gray-300">
+                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                          {sub.creditSystemTranslation.summary}
+                        </p>
+                        <div className="rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-2 py-1 font-mono text-[11px] text-gray-600 dark:text-gray-300">
+                          {sub.creditSystemTranslation.ects_formula}
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">
+                            Calculation Steps
+                          </p>
+                          {renderCalculationSteps(
+                            sub.creditSystemTranslation.calculation_steps
+                          )}
+                        </div>
+                        {sub.creditSystemTranslation.assumptions &&
+                          sub.creditSystemTranslation.assumptions.length > 0 && (
+                            <div>
+                              <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">
+                                Assumptions
+                              </p>
+                              <ul className="list-disc list-inside space-y-1 text-xs text-gray-700 dark:text-gray-300">
+                                {sub.creditSystemTranslation.assumptions.map(
+                                  (assumption, index) => (
+                                    <li key={`${assumption}-${index}`}>
+                                      {assumption}
+                                    </li>
+                                  )
+                                )}
+                              </ul>
+                            </div>
+                          )}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        No credit system translation available.
+                      </p>
+                    )}
+                  </div>
+                  <div className="p-3 bg-gray-50 dark:bg-gray-900/40 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <h5 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                      Grading System Translation
+                    </h5>
+                    {sub.gradingSystemTranslation ? (
+                      <div className="max-h-64 overflow-y-auto pr-1 space-y-2 text-xs text-gray-700 dark:text-gray-300">
+                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                          {sub.gradingSystemTranslation.summary}
+                        </p>
+                        <div className="rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 px-2 py-1 font-mono text-[11px] text-gray-600 dark:text-gray-300">
+                          {sub.gradingSystemTranslation.tum_formula}
+                        </div>
+                        <div>
+                          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">
+                            Calculation Steps
+                          </p>
+                          {renderCalculationSteps(
+                            sub.gradingSystemTranslation.calculation_steps
+                          )}
+                        </div>
+                        {sub.gradingSystemTranslation.assumptions &&
+                          sub.gradingSystemTranslation.assumptions.length > 0 && (
+                            <div>
+                              <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">
+                                Assumptions
+                              </p>
+                              <ul className="list-disc list-inside space-y-1 text-xs text-gray-700 dark:text-gray-300">
+                                {sub.gradingSystemTranslation.assumptions.map(
+                                  (assumption, index) => (
+                                    <li key={`${assumption}-${index}`}>
+                                      {assumption}
+                                    </li>
+                                  )
+                                )}
+                              </ul>
+                            </div>
+                          )}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        No grading system translation available.
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
           )}

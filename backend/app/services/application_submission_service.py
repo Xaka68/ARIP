@@ -29,21 +29,33 @@ class SubmissionService:
         self.db = db
         self.repo = ApplicationAggregateRepository()
 
+    @staticmethod
+    def _attach_translation(upload, translation):
+        if not upload:
+            return None
+        payload = upload.model_dump()
+        if translation:
+            payload["translation"] = translation.model_dump(mode="json")
+        return payload
+
     def list_submissions(self) -> list[Application]:
         return self.repo.list(self.db, with_children=True)
 
     def create_submission(self, payload: SubmissionCreate) -> Application:
+        grading_system_payload = self._attach_translation(
+            payload.gradingSystem, payload.gradingSystemTranslation
+        )
+        credit_system_payload = self._attach_translation(
+            payload.creditSystem, payload.creditSystemTranslation
+        )
+
         application_payload = ApplicationCreate(
             personal_info=payload.personalInfo.model_dump(),
             grade_transcript=payload.gradeTranscript.model_dump()
             if payload.gradeTranscript
             else None,
-            grading_system=payload.gradingSystem.model_dump()
-            if payload.gradingSystem
-            else None,
-            credit_system=payload.creditSystem.model_dump()
-            if payload.creditSystem
-            else None,
+            grading_system=grading_system_payload,
+            credit_system=credit_system_payload,
             additional_notes=payload.additionalNotes,
         )
         application = self.repo.create(self.db, application_payload, commit=False)

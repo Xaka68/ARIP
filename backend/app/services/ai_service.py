@@ -1,6 +1,11 @@
 import json
 from app.core.config import Settings
-from app.schemas.ai_dto import ModuleData, Evaluation
+from app.schemas.ai_dto import (
+    CreditSystemTranslation,
+    Evaluation,
+    GradingSystemTranslation,
+    ModuleData,
+)
 
 import logging
 import base64
@@ -22,20 +27,82 @@ class AIService:
             response_mime_type="application/json",
         )
 
+    @staticmethod
+    def _to_json_or_placeholder(payload):
+        if payload is None:
+            return "Not provided."
+        if hasattr(payload, "model_dump"):
+            return json.dumps(payload.model_dump(), indent=2)
+        return json.dumps(payload, indent=2)
+
+    @staticmethod
+    def _student_metadata(
+        title: str | None,
+        code: str | None,
+        credits: str | None,
+        grade: str | None,
+    ) -> dict[str, str]:
+        return {
+            "title": title or "[Unknown]",
+            "module_code": code or "[Unknown]",
+            "credits": credits or "[Unknown]",
+            "grade": grade or "[Unknown]",
+        }
+
     # Extract structured module data from raw text
-    def extract_module_data(self, raw_text: str) -> ModuleData:
+    def extract_module_data(
+        self,
+        raw_text: str,
+        credit_system_translation: CreditSystemTranslation | None = None,
+        grading_system_translation: GradingSystemTranslation | None = None,
+        student_module_title: str | None = None,
+        student_module_code: str | None = None,
+        student_credits: str | None = None,
+        student_grade: str | None = None,
+    ) -> ModuleData:
         parser = PydanticOutputParser(pydantic_object=ModuleData)
+
+        credit_translation_str = self._to_json_or_placeholder(
+            credit_system_translation
+        )
+        grading_translation_str = self._to_json_or_placeholder(
+            grading_system_translation
+        )
+        student_metadata = self._student_metadata(
+            title=student_module_title,
+            code=student_module_code,
+            credits=student_credits,
+            grade=student_grade,
+        )
 
         template = """
         You are an AI Data Extraction Specialist for an academic credit recognition portal.
-        Your task is to extract structured course information from the provided raw text (derived from a university course description PDF).
+        Your task is to extract structured course information from the provided raw text (derived from a university course description PDF),
+        then compute ECTS credits and TUM grade conversions using the provided system translations.
 
         Rules:
         1. Missing Data: If a specific field is not found in the text, use null. Do not hallucinate or guess values.
         2. Data Cleaning: Remove standard PDF artifacts (e.g., page numbers like "Page 1 of 3", headers/footers) from the content strings.
         3. Keep numeric fields numeric (credits/hours). If a range is given, use the most representative single value.
+        4. Prefer student-provided credits if available; otherwise, extract from the document text.
+        5. Use ects_formula from the credit translation and tum_formula from the grading translation to calculate ECTS credits and TUM grade.
+           If inputs are missing or the formula cannot be applied, set results to null and list assumptions.
+        6. Populate ects_credits, tum_grade, credits_calculation, and grade_calculation.
+        7. Provide calculation steps with explicit formula substitutions.
 
         {format_instructions}
+
+        Student-Provided Metadata (may be empty):
+        - Title: {student_title}
+        - Module Code: {student_code}
+        - Credits: {student_credits}
+        - Grade: {student_grade}
+
+        Credit System Translation (for conversion):
+        {credit_system_translation}
+
+        Grading System Translation (for conversion):
+        {grading_system_translation}
 
         Raw Input Text: {raw_text}
         """
@@ -46,6 +113,12 @@ class AIService:
         return chain.invoke({
             "raw_text": raw_text,
             "format_instructions": parser.get_format_instructions(),
+            "credit_system_translation": credit_translation_str,
+            "grading_system_translation": grading_translation_str,
+            "student_title": student_metadata["title"],
+            "student_code": student_metadata["module_code"],
+            "student_credits": student_metadata["credits"],
+            "student_grade": student_metadata["grade"],
         })
 
     # Compare extracted module data against reference TUM module data
@@ -61,6 +134,9 @@ class AIService:
                 module_dict = module.model_dump()
             else:
                 module_dict = module
+            # Remove calculation details, because they are not needed in the comparison
+            module_dict.pop("credits_calculation", None)
+            module_dict.pop("grade_calculation", None)
             applicant_modules_str += f"Applicant Module {i+1}:\n{json.dumps(module_dict, indent=2)}\n\n"
 
         parser = PydanticOutputParser(pydantic_object=Evaluation)
@@ -132,3 +208,73 @@ class AIService:
 
         response = self.llm.invoke([message])
         return response.content
+
+    def translate_credit_system(self, raw_text: str) -> CreditSystemTranslation:
+        parser = PydanticOutputParser(pydantic_object=CreditSystemTranslation)
+
+        template = """
+        You are an academic credit conversion specialist. Convert the student's credit system into ECTS using ONLY the provided document text.
+
+        Instructions:
+        1. Extract relevant values (total workload hours, hours per ECTS, total program credits, program length, etc.) from the text.
+        2. Use the appropriate conversion principle(s):
+           - Workload: ECTS = Total Student Workload (Hours) / Hours per ECTS (e.g., 30).
+           - Program Credits: ECTS = (Your Credits / Total Program Credits) * Total ECTS for Program.
+           - Standard Academic Year: 1 year = 60 ECTS.
+        3. If a value is missing, use "[Unknown]" and list it in assumptions.
+        4. Provide step-by-step calculation with explicit formulas and substitutions.
+        5. Keep calculation_steps as a list of short strings.
+
+        {format_instructions}
+
+        Document Text:
+        {raw_text}
+        """
+        prompt = ChatPromptTemplate.from_template(template)
+        chain = prompt | self.llm | parser
+
+        return chain.invoke(
+            {
+                "raw_text": raw_text,
+                "format_instructions": parser.get_format_instructions(),
+            }
+        )
+
+    def translate_grading_system(self, raw_text: str) -> GradingSystemTranslation:
+        parser = PydanticOutputParser(pydantic_object=GradingSystemTranslation)
+
+        tum_formula = (
+            "X = 1 + 3 (Nmax - Nd) / (Nmax - Nmin); "
+            "X = target grade; "
+            "Nmax = upper bound of the foreign grading scale; "
+            "Nmin = lower bound of the foreign grading scale; "
+            "Nd = foreign average grade."
+        )
+
+        template = """
+        You are an academic grading conversion specialist. Explain how to convert the student's grading system to TUM's grading calculation using the Modified Bavarian Formula.
+
+        TUM Formula:
+        {tum_formula}
+
+        Instructions:
+        1. Use ONLY the provided grading system document text to identify Nmax, Nmin, and any available Nd.
+        2. If any value is missing, use "[Unknown]" and list it in assumptions.
+        3. Provide a concise summary and step-by-step calculation showing the formula and substitutions.
+        4. Keep calculation_steps as a list of short strings.
+
+        {format_instructions}
+
+        Document Text:
+        {raw_text}
+        """
+        prompt = ChatPromptTemplate.from_template(template)
+        chain = prompt | self.llm | parser
+
+        return chain.invoke(
+            {
+                "raw_text": raw_text,
+                "tum_formula": tum_formula,
+                "format_instructions": parser.get_format_instructions(),
+            }
+        )

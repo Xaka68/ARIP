@@ -146,11 +146,15 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
       const text = response.raw_text_external_module;
 
       const updatedCourses = group.oldCourses.map((c) =>
-        c.id === courseId
+              c.id === courseId
           ? {
               ...c,
               documentText: text,
-              documentUpload: { fileName: file.name, fileBase64: base64 },
+              documentUpload: {
+                fileName: file.name,
+                fileBase64: base64,
+                mimeType: file.type,
+              },
             }
           : c
       );
