@@ -8,6 +8,8 @@ import StatusStepper from "../../../components/common/StatusStepper";
 import SubmissionProgressBar from "../../../components/common/SubmissionProgressBar";
 import SimilarityCircle from "../../../components/common/SimilarityCircle";
 import {CalculationDetails, Course, ModuleCalculationSummary, StudentSubmission, SubmissionStatus} from "../../../types";
+import { SegmentedToggle } from "../../../components/common/SegmentedToggleOption";
+import { AcademicCapIcon, ClipboardCheckIcon, UserIcon } from "../../../components/common/Icons";
 
 interface AdministrativeViewLayoutProps {
   submissions: StudentSubmission[];
@@ -78,6 +80,78 @@ const downloadCourseDocument = (course: Course) => {
 const isArchivedSubmission = (submission: StudentSubmission) =>
   submission.recognitions.length > 0 &&
   submission.recognitions.every((rec) => rec.finalized);
+
+type DocKey = "gradeTranscript" | "gradingSystem" | "creditSystem";
+
+function StudentDocumentsPanel({
+  sub,
+  onDownloadDocument,
+}: {
+  sub: StudentSubmission;
+  onDownloadDocument: (
+    doc: StudentSubmission["gradeTranscript"],
+    label: string
+  ) => void;
+}) {
+  const [selectedDoc, setSelectedDoc] = useState<DocKey>("gradeTranscript");
+
+  const doc =
+    selectedDoc === "gradeTranscript"
+      ? sub.gradeTranscript
+      : selectedDoc === "gradingSystem"
+      ? sub.gradingSystem
+      : sub.creditSystem;
+
+  const label =
+    selectedDoc === "gradeTranscript"
+      ? "GradeTranscript"
+      : selectedDoc === "gradingSystem"
+      ? "GradingSystem"
+      : "CreditSystem";
+
+  const isDisabled = !doc?.fileBase64;
+
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
+      <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3">
+        Student Documents
+      </h4>
+
+      {/* your SegmentedToggle goes here */}
+      <SegmentedToggle
+        value={selectedDoc}
+        onChange={setSelectedDoc}
+        options={[
+          { value: "gradeTranscript", label: "Transcript", icon: <UserIcon className="w-5 h-5" /> },
+          { value: "gradingSystem", label: "Grading", icon: <ClipboardCheckIcon className="w-5 h-5" /> },
+          { value: "creditSystem", label: "Credits", icon: <AcademicCapIcon className="w-5 h-5" /> },
+        ]}
+      />
+
+      <div className="mt-3">
+        <button
+          onClick={() => onDownloadDocument(doc, label)}
+          disabled={isDisabled}
+          className="w-full px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+        >
+          Download
+        </button>
+      </div>
+
+      {sub.additionalNotes && (
+        <div className="mt-3 text-sm text-gray-700 dark:text-gray-300">
+          <span className="font-semibold">Additional Notes:</span> {sub.additionalNotes}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const DOC_OPTIONS = [
+  { value: "gradeTranscript", label: "Transcript", icon: <UserIcon className="w-5 h-5" /> },
+  { value: "gradingSystem", label: "Grading", icon: <ClipboardCheckIcon className="w-5 h-5" /> },
+  { value: "creditSystem", label: "Credits", icon: <AcademicCapIcon className="w-5 h-5" /> },
+] as const;
 
 const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
   submissions,
@@ -515,46 +589,10 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                   )}
                 </div>
               ))}
-              <div className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-4">
-                <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-3">
-                  Student Documents
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <button
-                    onClick={() =>
-                      onDownloadDocument(sub.gradeTranscript, "GradeTranscript")
-                    }
-                    disabled={!sub.gradeTranscript?.fileBase64}
-                    className="w-full px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-                  >
-                    Download Grade Transcript
-                  </button>
-                  <button
-                    onClick={() =>
-                      onDownloadDocument(sub.gradingSystem, "GradingSystem")
-                    }
-                    disabled={!sub.gradingSystem?.fileBase64}
-                    className="w-full px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-                  >
-                    Download Grading System
-                  </button>
-                  <button
-                    onClick={() =>
-                      onDownloadDocument(sub.creditSystem, "CreditSystem")
-                    }
-                    disabled={!sub.creditSystem?.fileBase64}
-                    className="w-full px-3 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-                  >
-                    Download Credit System
-                  </button>
-                </div>
-                {sub.additionalNotes && (
-                  <div className="mt-3 text-sm text-gray-700 dark:text-gray-300">
-                    <span className="font-semibold">Additional Notes:</span>{" "}
-                    {sub.additionalNotes}
-                  </div>
-                )}
-              </div>
+              <StudentDocumentsPanel
+               sub={sub}
+              onDownloadDocument={onDownloadDocument}
+/>
             </div>
           )}
         </div>
