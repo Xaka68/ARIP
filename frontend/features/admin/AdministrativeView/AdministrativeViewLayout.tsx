@@ -122,9 +122,9 @@ function StudentDocumentsPanel({
         value={selectedDoc}
         onChange={setSelectedDoc}
         options={[
-          { value: "gradeTranscript", label: "Transcript", icon: <UserIcon className="w-5 h-5" /> },
-          { value: "gradingSystem", label: "Grading", icon: <ClipboardCheckIcon className="w-5 h-5" /> },
-          { value: "creditSystem", label: "Credits", icon: <AcademicCapIcon className="w-5 h-5" /> },
+          { value: "gradeTranscript", label: "Grade Transcript", icon: <UserIcon className="w-5 h-5" /> },
+          { value: "gradingSystem", label: "Grading System", icon: <ClipboardCheckIcon className="w-5 h-5" /> },
+          { value: "creditSystem", label: "Credit System", icon: <AcademicCapIcon className="w-5 h-5" /> },
         ]}
       />
 
