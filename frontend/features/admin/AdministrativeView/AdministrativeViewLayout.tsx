@@ -395,16 +395,7 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                         </div>
 
                         <div className="flex flex-col gap-4">
-                          <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-                              Course Calculations
-                            </p>
-                            <div className="max-h-64 overflow-y-auto pr-1">
-                              {renderModuleCalculations(
-                                rec.evaluation?.module_calculations
-                              )}
-                            </div>
-                          </div>
+
 
                           <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 flex-grow">
                             <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
