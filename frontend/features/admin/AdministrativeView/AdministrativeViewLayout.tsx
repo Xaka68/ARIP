@@ -395,31 +395,6 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                         </div>
 
                         <div className="flex flex-col gap-4">
-                          <div className="flex flex-col items-center justify-center bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                            <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-                              Similarity
-                            </span>
-                          {rec.evaluation ? (
-                            <div className="flex flex-col items-center gap-2">
-                              <SimilarityCircle score={rec.evaluation.match_probability} />
-                              <div
-                                className={`px-3 py-1 rounded-full text-xs font-bold text-white ${
-                                  rec.evaluation.match_probability >= 80
-                                    ? "bg-green-600"
-                                    : rec.evaluation.match_probability >= 50
-                                    ? "bg-amber-500"
-                                    : "bg-red-500"
-                                }`}
-                              >
-                                {rec.evaluation.recommendation}
-                              </div>
-                            </div>
-                          ) : (
-                            <span className="text-sm text-gray-400">N/A</span>
-                          )}
-
-                          </div>
-
                           <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
                             <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
                               Course Calculations
