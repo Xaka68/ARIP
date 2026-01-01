@@ -53,6 +53,8 @@ const fakeTUMCourse: Course = {
   moduleNo: "IN0001",
   title: "Introduction to Databases",
   credits: "6",
+  professorName: "Dr. Smith",
+  professorId: "fake.prof@tum.de", // Match the authUser's emailOrMatriculation
 };
 
 // Mock RecognitionGroup
@@ -60,8 +62,14 @@ const fakeRecognitionGroup: RecognitionGroup = {
   id: "rec-1",
   oldCourses: [fakeOldCourse],
   tumCourse: fakeTUMCourse,
-  status: SubmissionStatus.SUBMITTED,
+  status: SubmissionStatus.IN_REVIEW, // Changed to IN_REVIEW to make it visible
   finalized: false,
+  professorSubmission: { // Added to satisfy the filter
+    professorName: "Dr. Smith",
+    professorId: "fake.prof@tum.de",
+    notes: "Initial review in progress",
+    submittedAt: "2023-10-01T12:00:00Z",
+  },
   messages: [],
 };
 
