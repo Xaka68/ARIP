@@ -11,14 +11,14 @@ import CourseRecognitionForm from "../CourseRecognitionForm";
 import DocumentUploadField from "./DocumentUploadField";
 import StudentFooterSubmit from "./StudentFooterSubmit";
 import { SegmentedToggle } from "../../../components/common/SegmentedToggleOption";
-import { AcademicCapIcon, ClipboardCheckIcon, BookOpenIcon } from "../../../components/common/Icons";
+import { AcademicCapIcon, ClipboardCheckIcon, UserIcon } from "../../../components/common/Icons";
 
 type DocType = "gradeTranscript" | "gradingSystem" | "creditSystem";
 
 const STUDENT_DOC_OPTIONS = [
-  { value: "gradeTranscript", label: "Transcript", icon: <AcademicCapIcon className="h-5 w-5" /> },
-  { value: "gradingSystem", label: "Grading", icon: <ClipboardCheckIcon className="h-5 w-5" /> },
-  { value: "creditSystem", label: "Credits", icon: <BookOpenIcon className="h-5 w-5" /> },
+  { value: "gradeTranscript", label: "Grade Transcript", icon: <UserIcon className="w-5 h-5" /> },
+  { value: "gradingSystem", label: "Grading System", icon: <ClipboardCheckIcon className="w-5 h-5" /> },
+  { value: "creditSystem", label: "Credit System", icon: <AcademicCapIcon className="w-5 h-5" /> },
 ];
 
 interface StudentFormLayoutProps {
