@@ -7,6 +7,7 @@ from app.schemas.ai_dto import (
     SystemTranslationRequest,
 )
 from app.services.ai_service import AIService
+from app.services.exceptions import LLMLimitError
 from app.services.extraction_service import ExtractionService
 
 router = APIRouter(
@@ -51,5 +52,9 @@ def _translate_payload(
             payload.document_base64, payload.mime_type
         )
         return translate_fn(raw_text)
+    except LLMLimitError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)
+        ) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc

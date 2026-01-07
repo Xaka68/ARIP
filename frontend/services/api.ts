@@ -22,8 +22,26 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   });
 
   if (!response.ok) {
-    const message = await response.text();
-    throw new Error(message || "Request failed");
+    let message = "Request failed";
+    const contentType = response.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
+      const data = await response.json().catch(() => null);
+      if (data?.detail) {
+        message = typeof data.detail === "string"
+          ? data.detail
+          : JSON.stringify(data.detail);
+      } else if (data?.message) {
+        message = data.message;
+      } else if (data) {
+        message = JSON.stringify(data);
+      }
+    } else {
+      const text = await response.text();
+      if (text) {
+        message = text;
+      }
+    }
+    throw new Error(message);
   }
 
   return response.json() as Promise<T>;

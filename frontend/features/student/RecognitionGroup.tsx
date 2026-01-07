@@ -161,9 +161,11 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
       updateGroup({ ...group, oldCourses: updatedCourses });
     } catch (error) {
       console.error(error);
-      alert(
-        "Could not analyze document. Please verify the file type and try again."
-      );
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : "Could not analyze document. Please verify the file type and try again.";
+      alert(message);
     } finally {
       setUploadingCourses((prev) => ({ ...prev, [courseId]: false }));
     }

@@ -6,6 +6,7 @@ from app.schemas.ai_dto import (
     GradingSystemTranslation,
     ModuleData,
 )
+from app.services.exceptions import LLMLimitError
 
 import logging
 import base64
@@ -15,6 +16,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage
+from google.api_core.exceptions import ResourceExhausted, TooManyRequests
 logger = logging.getLogger(__name__)
 ## TODO : Create methods to interact with the AI @Xavier, @Luca @Oumaima
 
@@ -26,6 +28,37 @@ class AIService:
             temperature=0,
             response_mime_type="application/json",
         )
+
+    @staticmethod
+    def _is_llm_limit_error(exc: Exception) -> bool:
+        if isinstance(exc, (ResourceExhausted, TooManyRequests)):
+            return True
+        status_code = getattr(exc, "status_code", None)
+        if status_code == 429:
+            return True
+        response = getattr(exc, "response", None)
+        response_code = getattr(response, "status_code", None)
+        if response_code == 429:
+            return True
+        message = str(exc).lower()
+        limit_markers = (
+            "resource_exhausted",
+            "quota",
+            "rate limit",
+            "too many requests",
+            "limit reached",
+        )
+        return any(marker in message for marker in limit_markers)
+
+    def _invoke_chain(self, chain, payload):
+        try:
+            return chain.invoke(payload)
+        except Exception as exc:
+            if self._is_llm_limit_error(exc):
+                raise LLMLimitError(
+                    "LLM limit reached. Please try again later."
+                ) from exc
+            raise
 
     @staticmethod
     def _to_json_or_placeholder(payload):
@@ -110,7 +143,7 @@ class AIService:
 
         chain = prompt | self.llm | parser
 
-        return chain.invoke({
+        return self._invoke_chain(chain, {
             "raw_text": raw_text,
             "format_instructions": parser.get_format_instructions(),
             "credit_system_translation": credit_translation_str,
@@ -169,7 +202,7 @@ class AIService:
 
         chain = prompt | self.llm | parser
 
-        return chain.invoke({
+        return self._invoke_chain(chain, {
             "reference_data_str": json.dumps(reference_data, indent=2),
             "applicant_modules_str": applicant_modules_str,
             "format_instructions": parser.get_format_instructions(),
@@ -206,8 +239,15 @@ class AIService:
 
         message = HumanMessage(content=content_parts)
 
-        response = self.llm.invoke([message])
-        return response.content
+        try:
+            response = self.llm.invoke([message])
+            return response.content
+        except Exception as exc:
+            if self._is_llm_limit_error(exc):
+                raise LLMLimitError(
+                    "LLM limit reached. Please try again later."
+                ) from exc
+            raise
 
     def translate_credit_system(self, raw_text: str) -> CreditSystemTranslation:
         parser = PydanticOutputParser(pydantic_object=CreditSystemTranslation)
@@ -233,7 +273,8 @@ class AIService:
         prompt = ChatPromptTemplate.from_template(template)
         chain = prompt | self.llm | parser
 
-        return chain.invoke(
+        return self._invoke_chain(
+            chain,
             {
                 "raw_text": raw_text,
                 "format_instructions": parser.get_format_instructions(),
@@ -271,7 +312,8 @@ class AIService:
         prompt = ChatPromptTemplate.from_template(template)
         chain = prompt | self.llm | parser
 
-        return chain.invoke(
+        return self._invoke_chain(
+            chain,
             {
                 "raw_text": raw_text,
                 "tum_formula": tum_formula,

@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.schemas.ai_dto import ExternalModulesExtractionRequest, ExternalModulesExtractionResponse
 from app.services.extraction_service import ExtractionService
+from app.services.exceptions import LLMLimitError
 from app.api.deps import get_extraction_service
 
 router = APIRouter(
@@ -24,5 +25,7 @@ def extract_raw_text(
             payload.external_module_document, payload.mime_type
         )
         return ExternalModulesExtractionResponse(raw_text_external_module=raw_text_external_module)
+    except LLMLimitError as exc:
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
