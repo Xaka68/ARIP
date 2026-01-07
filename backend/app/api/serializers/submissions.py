@@ -31,11 +31,30 @@ def _build_document_upload(payload: dict | None) -> DocumentUpload | None:
     return DocumentUpload(**safe_payload)
 
 
+def _empty_translation(model: type) -> CreditSystemTranslation | GradingSystemTranslation:
+    if model is CreditSystemTranslation:
+        return CreditSystemTranslation(
+            summary="No credit system translation extracted.",
+            ects_formula="Not available.",
+            calculation_steps=[],
+        )
+    return GradingSystemTranslation(
+        summary="No grading system translation extracted.",
+        tum_formula="Not available.",
+        calculation_steps=[],
+    )
+
+
 def _extract_translation(
     payload: dict | None, model: type
 ) -> CreditSystemTranslation | GradingSystemTranslation:
     translation_payload = payload.get("translation") if payload else None
-    return model(**translation_payload)
+    if isinstance(translation_payload, dict):
+        try:
+            return model(**translation_payload)
+        except Exception:
+            return _empty_translation(model)
+    return _empty_translation(model)
 
 
 def _serialize_message(message: RecognitionMappingMessage) -> MessageEntry:

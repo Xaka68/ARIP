@@ -8,3 +8,8 @@ class RecognitionNotFoundError(Exception):
 
 class ModuleExistsError(Exception):
     pass
+
+
+class LLMLimitError(Exception):
+    """Raised when the upstream LLM reports a rate/usage limit."""
+    pass
