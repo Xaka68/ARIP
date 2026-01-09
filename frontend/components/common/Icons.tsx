@@ -239,6 +239,25 @@ export const QuestionMarkCircleIcon: React.FC<{ className?: string }> = ({
   </svg>
 );
 
+export const CalculatorIcon: React.FC<{ className?: string }> = ({
+  className,
+}) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    className={className || "h-6 w-6"}
+    viewBox="0 0 128 128"
+    fill="currentColor"
+  >
+    <path d="M109.249 128H18.748a3.483 3.483 0 0 1-3.486-3.473V3.47A3.481 3.481 0 0 1 18.748 0h90.501c1.924 0 3.489 1.557 3.489 3.47v121.057c0 1.915-1.565 3.473-3.489 3.473zm-89.987-4h89.477V4H19.262v120z" />
+    <path d="M99.83 114.525H28.143V43.802H99.83v70.723zm-67.687-4H95.83V47.802H32.143v62.723zM99.936 36.189H28.063V13.607h71.873v22.582zm-67.873-4h63.873V17.607H32.063v14.582z" />
+    <path d="M99.83 114.525H28.143V43.802H99.83v70.723zm-67.687-4H95.83V47.802H32.143v62.723z" />
+    <path d="M62.151 45.802h3.999v66.401h-3.999z" />
+    <path d="M30.471 77.002H97.83v4H30.471zM37.907 60.62h17.495v4H37.907z" />
+    <path d="M44.655 53.995h4V71.24h-4zM72.462 60.62h17.494v4H72.462zM41.873 88.73l12.372 12.195-2.808 2.849-12.372-12.195z" />
+    <path d="m51.433 88.726 2.809 2.848-12.37 12.2-2.808-2.849zM72.462 98.132h17.494v4H72.462zM72.462 90.37h17.494v4H72.462z" />
+  </svg>
+);
+
 export const EllipsisHorizontalCircleIcon: React.FC<{ className?: string }> = ({
   className,
 }) => (

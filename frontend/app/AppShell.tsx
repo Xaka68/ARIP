@@ -5,6 +5,7 @@ import ProfessorView from "../features/professor/ProfessorView/ProfessorView";
 import BottomNav from "../components/layout/BottomNav";
 import DarkModeToggle from "../components/layout/DarkModeToggle";
 import AuthModal from "../components/layout/AuthModal";
+import GradeCalculatorPopover from "../components/layout/GradeCalculatorPopover";
 import { AuthUser, TUMModule } from "../types";
 import { api } from "../services/api";
 
@@ -151,6 +152,7 @@ const AppShell: React.FC = () => {
           darkMode={darkMode}
           onToggle={() => setDarkMode(!darkMode)}
         />
+        {view === "admin" && <GradeCalculatorPopover />}
         <div className="relative">
           {!authUser ? (
             <button
