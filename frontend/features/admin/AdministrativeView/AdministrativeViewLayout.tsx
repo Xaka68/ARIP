@@ -6,8 +6,8 @@ import {
 } from "../../../components/common/Icons";
 import StatusStepper from "../../../components/common/StatusStepper";
 import SubmissionProgressBar from "../../../components/common/SubmissionProgressBar";
-import SimilarityCircle from "../../../components/common/SimilarityCircle";
 import {CalculationDetails, Course, ModuleCalculationSummary, StudentSubmission, SubmissionStatus} from "../../../types";
+import ComparisonReport from './ComparisonReport';
 
 interface AdministrativeViewLayoutProps {
   submissions: StudentSubmission[];
@@ -309,43 +309,20 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                           </div>
 
                           {rec.evaluation && (
-                          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800/50">
-                            <p className="text-sm text-blue-800 dark:text-blue-200">
-                              <span className="font-bold block mb-2">
-                                AI Reasoning:
-                              </span>
-                              {rec.evaluation.reasoning}
-                            </p>
+                          <div className="space-y-4">
+                            {/* High-level reasoning already present or integrated in ComparisonReport */}
+                            <ComparisonReport evaluation={rec.evaluation} />
+                            
+                            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800/50">
+                              <p className="text-sm text-blue-800 dark:text-blue-200 italic">
+                                <span className="font-bold">Summary Reasoning:</span> {rec.evaluation.reasoning}
+                              </p>
+                            </div>
                           </div>
                         )}
                         </div>
 
                         <div className="flex flex-col gap-4">
-                          <div className="flex flex-col items-center justify-center bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                            <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-                              Similarity
-                            </span>
-                          {rec.evaluation ? (
-                            <div className="flex flex-col items-center gap-2">
-                              <SimilarityCircle score={rec.evaluation.match_probability} />
-                              <div
-                                className={`px-3 py-1 rounded-full text-xs font-bold text-white ${
-                                  rec.evaluation.match_probability >= 80
-                                    ? "bg-green-600"
-                                    : rec.evaluation.match_probability >= 50
-                                    ? "bg-amber-500"
-                                    : "bg-red-500"
-                                }`}
-                              >
-                                {rec.evaluation.recommendation}
-                              </div>
-                            </div>
-                          ) : (
-                            <span className="text-sm text-gray-400">N/A</span>
-                          )}
-
-                          </div>
-
                           <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
                             <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
                               Course Calculations
