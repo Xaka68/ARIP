@@ -32,7 +32,10 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
     text: string;
   } | null>(null);
 
-  const professorId = authUser.emailOrMatriculation?.toLowerCase();
+  // TODO: Remove name-based matching once professor IDs are wired end-to-end.
+  const normalizeKey = (value?: string | null) =>
+    value?.trim().toLowerCase() || "";
+  const professorKey = normalizeKey(authUser.emailOrMatriculation);
 
   useEffect(() => {
     (async () => {
@@ -52,10 +55,15 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
 
   const myModules = useMemo(
     () =>
-      modules.filter(
-        (m) => (m.professorId || "").toLowerCase() === professorId
-      ),
-    [modules, professorId]
+      modules.filter((m) => {
+        const moduleProfId = normalizeKey(m.professorId);
+        const moduleProfName = normalizeKey(m.professorName);
+        return (
+          professorKey &&
+          (moduleProfId === professorKey || moduleProfName === professorKey)
+        );
+      }),
+    [modules, professorKey]
   );
 
   useEffect(() => {
@@ -83,11 +91,11 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
     const selectedModuleNo = (selectedModule.moduleNo || "").toLowerCase();
     submissions.forEach((sub) => {
       sub.recognitions.forEach((rec) => {
-        const recProfId = (
-          rec.tumCourse.professorId ||
-          rec.professorSubmission?.professorId ||
-          ""
-        ).toLowerCase();
+        const recProfId =
+          normalizeKey(rec.tumCourse.professorId) ||
+          normalizeKey(rec.professorSubmission?.professorId) ||
+          normalizeKey(rec.professorSubmission?.professorName) ||
+          normalizeKey(rec.tumCourse.professorName);
         const recModuleId = rec.tumCourse.id;
         const recModuleNo = (rec.tumCourse.moduleNo || "").toLowerCase();
         const matchesCourse =
@@ -97,7 +105,7 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
         if (
           isInReview &&
           rec.professorSubmission &&
-          recProfId === professorId &&
+          recProfId === professorKey &&
           matchesCourse
         ) {
           matches.push({ submission: sub, rec });
@@ -105,7 +113,7 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
       });
     });
     return matches;
-  }, [submissions, professorId, selectedModule]);
+  }, [submissions, professorKey, selectedModule]);
 
   const submitDecision = async () => {
     if (!decisionModal) return;
@@ -114,12 +122,12 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
       const payload = {
         status,
         finalized: false,
-        professorSubmission: {
-          professorName: authUser.emailOrMatriculation,
-          professorId,
-          notes: text,
-          submittedAt: new Date().toISOString(),
-        },
+          professorSubmission: {
+            professorName: authUser.emailOrMatriculation,
+            professorId: authUser.emailOrMatriculation,
+            notes: text,
+            submittedAt: new Date().toISOString(),
+          },
       };
       const updated = await api.updateRecognition(
         submissionId,
