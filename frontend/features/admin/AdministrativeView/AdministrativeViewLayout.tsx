@@ -312,12 +312,6 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                           <div className="space-y-4">
                             {/* High-level reasoning already present or integrated in ComparisonReport */}
                             <ComparisonReport evaluation={rec.evaluation} />
-                            
-                            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800/50">
-                              <p className="text-sm text-blue-800 dark:text-blue-200 italic">
-                                <span className="font-bold">Summary Reasoning:</span> {rec.evaluation.reasoning}
-                              </p>
-                            </div>
                           </div>
                         )}
                         </div>

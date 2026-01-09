@@ -4,9 +4,11 @@ import ScoreGauge from '../../../components/evaluation/ScoreGauge';
 import WorkloadCard from '../../../components/evaluation/WorkloadCard';
 import TopicsChart from '../../../components/evaluation/TopicsChart';
 import MasteryRadar from '../../../components/evaluation/MasteryRadar';
+import ReasoningPanel from '../../../components/evaluation/ReasoningPanel';
+import { Evaluation } from '../../../types';
 
 interface ComparisonReportProps {
-  evaluation: any; // Use your actual Recognition['evaluation'] type
+  evaluation: Evaluation; 
 }
 
 const ComparisonReport: React.FC<ComparisonReportProps> = ({ evaluation }) => {
@@ -14,7 +16,7 @@ const ComparisonReport: React.FC<ComparisonReportProps> = ({ evaluation }) => {
 
   return (
     <div className="mt-4 space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
-      {/* KPI Row */}
+      {/* 1. KPI Row: Score, Workload, and Distribution */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <ScoreGauge score={evaluation.match_probability} label="Match Probability" />
         <WorkloadCard data={evaluation.workload_comparison} />
@@ -26,9 +28,9 @@ const ComparisonReport: React.FC<ComparisonReportProps> = ({ evaluation }) => {
         </div>
       </div>
 
-      {/* Gap Analysis Grid */}
+      {/* 2. Gap Analysis Section (Full Width) */}
       <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-        <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-4 flex items-center gap-2">
+        <h3 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-6 flex items-center gap-2">
           <Target size={18} /> Detailed Gap Analysis
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -38,7 +40,7 @@ const ComparisonReport: React.FC<ComparisonReportProps> = ({ evaluation }) => {
               <Check size={14} /> Covered
             </div>
             <ul className="space-y-1.5">
-              {evaluation.gap_analysis?.covered.map((topic: string, i: number) => (
+              {evaluation.gap_analysis?.covered.map((topic, i) => (
                 <li key={i} className="text-[11px] text-gray-600 dark:text-gray-300 flex items-start gap-2 leading-tight">
                   <span className="mt-1 w-1.5 h-1.5 bg-green-500 rounded-full flex-shrink-0" /> {topic}
                 </li>
@@ -52,7 +54,7 @@ const ComparisonReport: React.FC<ComparisonReportProps> = ({ evaluation }) => {
               <MinusCircle size={14} /> Partial
             </div>
             <ul className="space-y-1.5">
-              {evaluation.gap_analysis?.partially_covered.map((topic: string, i: number) => (
+              {evaluation.gap_analysis?.partially_covered.map((topic, i) => (
                 <li key={i} className="text-[11px] text-gray-600 dark:text-gray-300 flex items-start gap-2 leading-tight">
                   <span className="mt-1 w-1.5 h-1.5 bg-amber-500 rounded-full flex-shrink-0" /> {topic}
                 </li>
@@ -66,7 +68,7 @@ const ComparisonReport: React.FC<ComparisonReportProps> = ({ evaluation }) => {
               <X size={14} /> Not Covered
             </div>
             <ul className="space-y-1.5">
-              {evaluation.gap_analysis?.not_covered.map((topic: string, i: number) => (
+              {evaluation.gap_analysis?.not_covered.map((topic, i) => (
                 <li key={i} className="text-[11px] text-gray-600 dark:text-gray-300 flex items-start gap-2 leading-tight">
                   <span className="mt-1 w-1.5 h-1.5 bg-red-500 rounded-full flex-shrink-0" /> {topic}
                 </li>
@@ -76,27 +78,18 @@ const ComparisonReport: React.FC<ComparisonReportProps> = ({ evaluation }) => {
         </div>
       </div>
 
-      {/* Mastery Radar Section */}
+      {/* 3. Reasoning Section (Below Gap Analysis) */}
+      <div className="w-full">
+         <ReasoningPanel text={evaluation.reasoning} />
+      </div>
+
+      {/* 4. Mapping Section: Radar Chart */}
       <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
          <h3 className="text-sm font-bold mb-4 flex items-center gap-2 text-gray-700 dark:text-gray-200">
             <ShieldCheck className="text-indigo-500" /> AI Competency Mapping
          </h3>
-         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-            <div className="flex justify-center h-[300px]">
-              <MasteryRadar data={evaluation.mastery_map || []} />
-            </div>
-            <div className="space-y-4">
-               {evaluation.key_insight && (
-                 <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-xs italic border-l-4 border-blue-500 dark:text-blue-200">
-                   <strong>Foundational Strengths:</strong> {evaluation.key_insight}
-                 </div>
-               )}
-               {evaluation.critical_deviation && (
-                 <div className="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg text-xs italic border-l-4 border-red-500 dark:text-red-200">
-                   <strong>Critical Deviations:</strong> {evaluation.critical_deviation}
-                 </div>
-               )}
-            </div>
+         <div className="flex justify-center h-[320px]">
+            <MasteryRadar data={evaluation.mastery_map || []} />
          </div>
       </div>
     </div>
