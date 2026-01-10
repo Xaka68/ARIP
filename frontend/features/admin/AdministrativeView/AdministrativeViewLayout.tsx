@@ -95,6 +95,12 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
 }) => {
   const [showActive, setShowActive] = useState(true);
   const [showArchive, setShowArchive] = useState(false);
+  // State for active tab per recognition
+  const [activeTabByRec, setActiveTabByRec] = useState<Record<string, "analysis" | "notes" | "calculations">>({});
+
+  const handleTabChange = (recId: string, tab: "analysis" | "notes" | "calculations") => {
+    setActiveTabByRec((prev) => ({ ...prev, [recId]: tab }));
+  };
 
   const activeSubmissions = submissions.filter(
     (submission) => !isArchivedSubmission(submission)
@@ -275,213 +281,258 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
 
                   {expandedRecognitionIds.has(rec.id) && (
                     <div className="p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/20">
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-                        <div className="md:col-span-2 space-y-4">
+                      <div className="grid grid-cols-1 gap-6 items-start">
+                        <div className="space-y-4">
                           <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
                             <h4 className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
                               Previous Course Details
                             </h4>
-                            <ul className="space-y-3">
-                                    {rec.oldCourses.map((oc) => (
-                                      <li
-                                        key={oc.id}
-                                        className="pb-2 border-b border-gray-100 dark:border-gray-700 last:border-0 last:pb-0"
-                                      >
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            downloadCourseDocument(oc)
-                                          }
-                                          disabled={!oc.documentUpload?.fileBase64}
-                                          className="w-full flex flex-col sm:flex-row sm:justify-between sm:items-center text-left text-sm text-gray-700 dark:text-gray-300 hover:text-blue-700 dark:hover:text-blue-300 disabled:cursor-not-allowed disabled:hover:text-gray-700"
-                                        >
-                                          <span className="font-semibold">
-                                            {oc.title}
-                                          </span>
-                                          <span className="text-xs text-gray-500 dark:text-gray-400 mt-1 sm:mt-0">
-                                            {oc.moduleNo} | {oc.credits} Credits
-                                            | Grade: {oc.originalGrade}
-                                          </span>
-                                        </button>
-                                      </li>
-                                    ))}
-                            </ul>
+                            {/* Tabs Bar */}
+                            <div className="flex gap-2 mb-4 border-b border-gray-200 dark:border-gray-700">
+                              {[
+                                { key: "analysis", label: "Analysis" },
+                                { key: "notes", label: "Notes" },
+                                { key: "calculations", label: "Calculations" },
+                              ].map((tab) => (
+                                <button
+                                  key={tab.key}
+                                  type="button"
+                                  className={`px-3 py-1.5 text-xs font-medium rounded-t border-b-2 transition-colors focus:outline-none ${
+                                    (activeTabByRec[rec.id] || "analysis") === tab.key
+                                      ? "border-blue-600 text-blue-700 dark:text-blue-300 dark:border-blue-400 bg-gray-100 dark:bg-gray-900"
+                                      : "border-transparent text-gray-500 dark:text-gray-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-gray-50 dark:hover:bg-gray-900/30"
+                                  }`}
+                                  onClick={() => handleTabChange(rec.id, tab.key as "analysis" | "notes" | "calculations")}
+                                >
+                                  {tab.label}
+                                </button>
+                              ))}
+                            </div>
+                            {/* Tab Content */}
+                            <div className="py-2">
+                              {(() => {
+                                const tab = activeTabByRec[rec.id] || "analysis";
+                                if (tab === "analysis") {
+                                  return (
+                                    <>
+                                      <ul className="space-y-3">
+                                        {rec.oldCourses.map((oc) => (
+                                          <li
+                                            key={oc.id}
+                                            className="pb-2 border-b border-gray-100 dark:border-gray-700 last:border-0 last:pb-0"
+                                          >
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                downloadCourseDocument(oc)
+                                              }
+                                              disabled={!oc.documentUpload?.fileBase64}
+                                              className="w-full flex flex-col sm:flex-row sm:justify-between sm:items-center text-left text-sm text-gray-700 dark:text-gray-300 hover:text-blue-700 dark:hover:text-blue-300 disabled:cursor-not-allowed disabled:hover:text-gray-700"
+                                            >
+                                              <span className="font-semibold">
+                                                {oc.title}
+                                              </span>
+                                              <span className="text-xs text-gray-500 dark:text-gray-400 mt-1 sm:mt-0">
+                                                {oc.moduleNo} | {oc.credits} Credits
+                                                | Grade: {oc.originalGrade}
+                                              </span>
+                                            </button>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                      {rec.evaluation && (
+                                        <div className="space-y-4 mt-4">
+                                          {/* High-level reasoning already present or integrated in ComparisonReport */}
+                                          <ComparisonReport evaluation={rec.evaluation} />
+                                        </div>
+                                      )}
+                                    </>
+                                  );
+                                }
+                                if (tab === "notes") {
+                                  return (
+                                    <>
+                                      <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 flex-grow mb-4">
+                                        <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                          Student Notes
+                                        </p>
+                                        <div className="p-2 bg-gray-50 dark:bg-gray-900 rounded text-xs text-gray-600 dark:text-gray-400 h-32 overflow-y-auto border border-gray-200 dark:border-gray-700 space-y-2">
+                                          {rec.oldCourses.map((oc, i) => (
+                                            <div key={oc.id}>
+                                              <div className="font-bold border-b border-gray-200 dark:border-gray-700 pb-1 mb-1 text-gray-500 dark:text-gray-500">
+                                                {oc.title || `Course ${i + 1}`}
+                                              </div>
+                                              <div className="whitespace-pre-wrap">
+                                                {oc.studentNotes && oc.studentNotes.trim()
+                                                  ? oc.studentNotes
+                                                  : "-"}
+                                              </div>
+                                            </div>
+                                          ))}
+                                        </div>
+                                        <div className="mt-4">
+                                          <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                            Message History
+                                          </p>
+                                          {rec.messages.length === 0 ? (
+                                            <p className="text-xs text-gray-500 dark:text-gray-400">
+                                              No messages yet.
+                                            </p>
+                                          ) : (
+                                            <div className="max-h-48 overflow-y-auto pr-1 space-y-2 text-xs text-gray-700 dark:text-gray-300">
+                                              {rec.messages.map((message, idx) => (
+                                                <div
+                                                  key={`${rec.id}-message-${idx}`}
+                                                  className="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded"
+                                                >
+                                                  <div className="font-semibold text-gray-700 dark:text-gray-200">
+                                                    [{formatMessageTimestamp(message.createdAt)}]{" "}
+                                                    {formatSenderLabel(message.sender)}:
+                                                  </div>
+                                                  <div className="mt-1 whitespace-pre-wrap">
+                                                    {message.text || "-"}
+                                                  </div>
+                                                  {message.attachments &&
+                                                    message.attachments.length > 0 && (
+                                                      <div className="mt-2 flex flex-wrap gap-2">
+                                                        {message.attachments.map(
+                                                          (doc, docIndex) => (
+                                                            <a
+                                                              key={`${doc.fileName}-${docIndex}`}
+                                                              href={`data:application/pdf;base64,${doc.fileBase64}`}
+                                                              download={
+                                                                doc.fileName ||
+                                                                `attachment-${docIndex + 1}.pdf`
+                                                              }
+                                                              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 rounded"
+                                                            >
+                                                              <DownloadIcon className="w-4 h-4" />{" "}
+                                                              {doc.fileName ||
+                                                                `Document ${docIndex + 1}`}
+                                                            </a>
+                                                          )
+                                                        )}
+                                                      </div>
+                                                    )}
+                                                </div>
+                                              ))}
+                                            </div>
+                                          )}
+                                        </div>
+                                        {(rec.status === SubmissionStatus.ACCEPTED ||
+                                          rec.status === SubmissionStatus.REJECTED) &&
+                                          rec.professorSubmission?.notes && (
+                                            <div className="mt-4">
+                                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
+                                                Professor Decision
+                                              </p>
+                                              <div className="text-xs text-gray-700 dark:text-gray-300">
+                                                <span className="font-semibold">
+                                                  {rec.status}
+                                                </span>
+                                                : {rec.professorSubmission.notes}
+                                              </div>
+                                            </div>
+                                        )}
+                                      </div>
+                                      <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                        <div>
+                                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                            Notes
+                                          </label>
+                                          <textarea
+                                            placeholder="Add notes for student or staff..."
+                                            value={rec.notes || ""}
+                                            onChange={(e) =>
+                                              onNotesChange(sub.id, rec.id, e.target.value)
+                                            }
+                                            className="w-full p-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors resize-y min-h-[80px]"
+                                          />
+                                        </div>
+                                        <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                          {rec.status === SubmissionStatus.ACCEPTED ||
+                                          rec.status === SubmissionStatus.REJECTED ? (
+                                            rec.finalized ? (
+                                              <div className="w-full px-4 py-2 text-sm font-medium text-center text-gray-600 bg-gray-100 rounded-lg">
+                                                Finalized
+                                              </div>
+                                            ) : (
+                                              <button
+                                                onClick={() =>
+                                                  onOpenFinalizeModal({
+                                                    submissionId: sub.id,
+                                                    recognitionId: rec.id,
+                                                    text: rec.professorSubmission?.notes || "",
+                                                  })
+                                                }
+                                                className="w-full px-4 py-3 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
+                                              >
+                                                Finalize submission
+                                              </button>
+                                            )
+                                          ) : (
+                                            <div className="flex flex-row gap-2 sm:gap-3">
+                                              <button
+                                                onClick={() =>
+                                                  onOpenStudentMessageModal({
+                                                    submissionId: sub.id,
+                                                    recognitionId: rec.id,
+                                                    text: "",
+                                                  })
+                                                }
+                                                className="w-full px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
+                                              >
+                                                Message to Student
+                                              </button>
+                                              <button
+                                                onClick={() =>
+                                                  onOpenProfModal({
+                                                    submissionId: sub.id,
+                                                    recognitionId: rec.id,
+                                                    text: rec.notes || "",
+                                                  })
+                                                }
+                                                className="w-full px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-colors"
+                                              >
+                                                Submit to Professor{" "}
+                                                {rec.tumCourse.professorName
+                                                  ? `(${rec.tumCourse.professorName})`
+                                                  : ""}
+                                              </button>
+                                            </div>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </>
+                                  );
+                                }
+                                if (tab === "calculations") {
+                                  return (
+                                    <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
+                                      <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
+                                        Course Calculations
+                                      </p>
+                                      <div className="max-h-64 overflow-y-auto pr-1">
+                                        {renderModuleCalculations(
+                                          rec.evaluation?.module_calculations
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                                return null;
+                              })()}
+                            </div>
                           </div>
 
-                          {rec.evaluation && (
-                          <div className="space-y-4">
-                            {/* High-level reasoning already present or integrated in ComparisonReport */}
-                            <ComparisonReport evaluation={rec.evaluation} />
-                          </div>
-                        )}
+                          {/* Analysis content moved to Analysis tab */}
                         </div>
 
                         <div className="flex flex-col gap-4">
-                          <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700">
-                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-                              Course Calculations
-                            </p>
-                            <div className="max-h-64 overflow-y-auto pr-1">
-                              {renderModuleCalculations(
-                                rec.evaluation?.module_calculations
-                              )}
-                            </div>
-                          </div>
 
-                          <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border border-gray-200 dark:border-gray-700 flex-grow">
-                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-                              Student Notes
-                            </p>
-                            <div className="p-2 bg-gray-50 dark:bg-gray-900 rounded text-xs text-gray-600 dark:text-gray-400 h-32 overflow-y-auto border border-gray-200 dark:border-gray-700 space-y-2">
-                              {rec.oldCourses.map((oc, i) => (
-                                <div key={oc.id}>
-                                  <div className="font-bold border-b border-gray-200 dark:border-gray-700 pb-1 mb-1 text-gray-500 dark:text-gray-500">
-                                    {oc.title || `Course ${i + 1}`}
-                                  </div>
-                                  <div className="whitespace-pre-wrap">
-                                    {oc.studentNotes && oc.studentNotes.trim()
-                                      ? oc.studentNotes
-                                      : "-"}
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                            <div className="mt-4">
-                              <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">
-                                Message History
-                              </p>
-                              {rec.messages.length === 0 ? (
-                                <p className="text-xs text-gray-500 dark:text-gray-400">
-                                  No messages yet.
-                                </p>
-                              ) : (
-                                <div className="max-h-48 overflow-y-auto pr-1 space-y-2 text-xs text-gray-700 dark:text-gray-300">
-                                  {rec.messages.map((message, idx) => (
-                                    <div
-                                      key={`${rec.id}-message-${idx}`}
-                                      className="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded"
-                                    >
-                                      <div className="font-semibold text-gray-700 dark:text-gray-200">
-                                        [{formatMessageTimestamp(message.createdAt)}]{" "}
-                                        {formatSenderLabel(message.sender)}:
-                                      </div>
-                                      <div className="mt-1 whitespace-pre-wrap">
-                                        {message.text || "-"}
-                                      </div>
-                                      {message.attachments &&
-                                        message.attachments.length > 0 && (
-                                          <div className="mt-2 flex flex-wrap gap-2">
-                                            {message.attachments.map(
-                                              (doc, docIndex) => (
-                                                <a
-                                                  key={`${doc.fileName}-${docIndex}`}
-                                                  href={`data:application/pdf;base64,${doc.fileBase64}`}
-                                                  download={
-                                                    doc.fileName ||
-                                                    `attachment-${docIndex + 1}.pdf`
-                                                  }
-                                                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 rounded"
-                                                >
-                                                  <DownloadIcon className="w-4 h-4" />{" "}
-                                                  {doc.fileName ||
-                                                    `Document ${docIndex + 1}`}
-                                                </a>
-                                              )
-                                            )}
-                                          </div>
-                                        )}
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                            {(rec.status === SubmissionStatus.ACCEPTED ||
-                              rec.status === SubmissionStatus.REJECTED) &&
-                              rec.professorSubmission?.notes && (
-                                <div className="mt-4">
-                                  <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">
-                                    Professor Decision
-                                  </p>
-                                  <div className="text-xs text-gray-700 dark:text-gray-300">
-                                    <span className="font-semibold">
-                                      {rec.status}
-                                    </span>
-                                    : {rec.professorSubmission.notes}
-                                  </div>
-                                </div>
-                              )}
-                          </div>
                         </div>
                       </div>
 
-                      <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                            Notes
-                          </label>
-                          <textarea
-                            placeholder="Add notes for student or staff..."
-                            value={rec.notes || ""}
-                            onChange={(e) =>
-                              onNotesChange(sub.id, rec.id, e.target.value)
-                            }
-                            className="w-full p-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors resize-y min-h-[80px]"
-                          />
-                        </div>
-                      </div>
-                      <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-                        {rec.status === SubmissionStatus.ACCEPTED ||
-                        rec.status === SubmissionStatus.REJECTED ? (
-                          rec.finalized ? (
-                            <div className="w-full px-4 py-2 text-sm font-medium text-center text-gray-600 bg-gray-100 rounded-lg">
-                              Finalized
-                            </div>
-                          ) : (
-                            <button
-                              onClick={() =>
-                                onOpenFinalizeModal({
-                                  submissionId: sub.id,
-                                  recognitionId: rec.id,
-                                  text: rec.professorSubmission?.notes || "",
-                                })
-                              }
-                              className="w-full px-4 py-3 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
-                            >
-                              Finalize submission
-                            </button>
-                          )
-                        ) : (
-                          <div className="flex flex-row gap-2 sm:gap-3">
-                            <button
-                              onClick={() =>
-                                onOpenStudentMessageModal({
-                                  submissionId: sub.id,
-                                  recognitionId: rec.id,
-                                  text: "",
-                                })
-                              }
-                              className="w-full px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors"
-                            >
-                              Message to Student
-                            </button>
-                            <button
-                              onClick={() =>
-                                onOpenProfModal({
-                                  submissionId: sub.id,
-                                  recognitionId: rec.id,
-                                  text: rec.notes || "",
-                                })
-                              }
-                              className="w-full px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-colors"
-                            >
-                              Submit to Professor{" "}
-                              {rec.tumCourse.professorName
-                                ? `(${rec.tumCourse.professorName})`
-                                : ""}
-                            </button>
-                          </div>
-                        )}
-                      </div>
                     </div>
                   )}
                 </div>
