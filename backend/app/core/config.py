@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     gemini_api_key: str = Field(validation_alias="GEMINI_API_KEY")
     gemini_model: str = Field(default="gemini-2.5-flash", validation_alias="GEMINI_MODEL")
     ai_provider: str = Field(default="gemini", validation_alias="AI_PROVIDER")
+    max_llm_calls: int = Field(default=50, validation_alias="MAX_LLM_CALLS")
+    debug_logging: bool = Field(default=False, validation_alias="DEBUG_LOGGING")
 
     jwt_secret: str = Field(validation_alias="JWT_SECRET")
     jwt_algorithm: str = Field(default="HS256", validation_alias="JWT_ALGORITHM")
