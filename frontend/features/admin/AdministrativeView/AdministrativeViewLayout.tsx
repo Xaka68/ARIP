@@ -35,6 +35,7 @@ interface AdministrativeViewLayoutProps {
   onOpenFinalizeModal: (payload: {
     submissionId: string;
     recognitionId: string;
+    status: SubmissionStatus;
     text: string;
   }) => void;
   onDownloadDocument: (
@@ -291,8 +292,9 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                             <div className="flex gap-2 mb-4 border-b border-gray-200 dark:border-gray-700">
                               {[
                                 { key: "analysis", label: "Analysis" },
-                                { key: "notes", label: "Notes" },
                                 { key: "calculations", label: "Calculations" },
+                                { key: "notes", label: "Notes & Actions" },
+
                               ].map((tab) => (
                                 <button
                                   key={tab.key}
@@ -449,28 +451,47 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                                             className="w-full p-2.5 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm transition-colors resize-y min-h-[80px]"
                                           />
                                         </div>
-                                        <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700">
-                                          {rec.status === SubmissionStatus.ACCEPTED ||
-                                          rec.status === SubmissionStatus.REJECTED ? (
-                                            rec.finalized ? (
-                                              <div className="w-full px-4 py-2 text-sm font-medium text-center text-gray-600 bg-gray-100 rounded-lg">
-                                                Finalized
-                                              </div>
-                                            ) : (
-                                              <button
-                                                onClick={() =>
-                                                  onOpenFinalizeModal({
-                                                    submissionId: sub.id,
-                                                    recognitionId: rec.id,
-                                                    text: rec.professorSubmission?.notes || "",
-                                                  })
-                                                }
-                                                className="w-full px-4 py-3 text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors"
-                                              >
-                                                Finalize submission
-                                              </button>
-                                            )
-                                          ) : (
+                                        <div className="mt-6 pt-4 border-t border-gray-200 dark:border-gray-700 space-y-3">
+                                          <div className="flex flex-row gap-2 sm:gap-3">
+                                            <button
+                                              onClick={() =>
+                                                onOpenFinalizeModal({
+                                                  submissionId: sub.id,
+                                                  recognitionId: rec.id,
+                                                  status: SubmissionStatus.ACCEPTED,
+                                                  text: rec.professorSubmission?.notes || "",
+                                                })
+                                              }
+                                              disabled={
+                                                rec.finalized ||
+                                                rec.status !== SubmissionStatus.ACCEPTED
+                                              }
+                                              className="w-full px-4 py-2 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
+                                            >
+                                              Accept
+                                            </button>
+                                            <button
+                                              onClick={() =>
+                                                onOpenFinalizeModal({
+                                                  submissionId: sub.id,
+                                                  recognitionId: rec.id,
+                                                  status: SubmissionStatus.REJECTED,
+                                                  text: rec.professorSubmission?.notes || "",
+                                                })
+                                              }
+                                              disabled={rec.finalized}
+                                              className="w-full px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed"
+                                            >
+                                              Reject
+                                            </button>
+                                          </div>
+                                          {rec.finalized && (
+                                            <div className="w-full px-4 py-2 text-sm font-medium text-center text-gray-600 bg-gray-100 rounded-lg">
+                                              Finalized
+                                            </div>
+                                          )}
+                                          {rec.status !== SubmissionStatus.ACCEPTED &&
+                                          rec.status !== SubmissionStatus.REJECTED ? (
                                             <div className="flex flex-row gap-2 sm:gap-3">
                                               <button
                                                 onClick={() =>
@@ -500,7 +521,7 @@ const AdministrativeViewLayout: React.FC<AdministrativeViewLayoutProps> = ({
                                                   : ""}
                                               </button>
                                             </div>
-                                          )}
+                                          ) : null}
                                         </div>
                                       </div>
                                     </>

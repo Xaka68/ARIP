@@ -44,6 +44,7 @@ const AdministrativeView: React.FC = () => {
   const [finalizeModal, setFinalizeModal] = useState<{
     submissionId: string;
     recognitionId: string;
+    status: SubmissionStatus;
     text: string;
   } | null>(null);
 
@@ -198,7 +199,7 @@ const AdministrativeView: React.FC = () => {
 
   const handleFinalizeSubmission = async () => {
     if (!finalizeModal) return;
-    const { submissionId, recognitionId, text } = finalizeModal;
+    const { submissionId, recognitionId, status, text } = finalizeModal;
     const snapshot = JSON.parse(
       JSON.stringify(submissions)
     ) as StudentSubmission[];
@@ -211,12 +212,14 @@ const AdministrativeView: React.FC = () => {
       submissionId,
       recognitionId,
       {
+        status,
         finalized: true,
       },
       message
     );
     try {
       const updated = await api.updateRecognition(submissionId, recognitionId, {
+        status,
         finalized: true,
         message,
       });
@@ -283,15 +286,27 @@ const AdministrativeView: React.FC = () => {
       )}
       {finalizeModal && (
         <Modal
-          title="Finalize Submission"
-          description="Send the final decision to the student."
+          title={
+            finalizeModal.status === SubmissionStatus.ACCEPTED
+              ? "Accept Submission"
+              : "Reject Submission"
+          }
+          description={
+            finalizeModal.status === SubmissionStatus.ACCEPTED
+              ? "Send the acceptance decision to the student."
+              : "Send the rejection decision to the student."
+          }
           value={finalizeModal.text}
           onChange={(text) =>
             setFinalizeModal({ ...finalizeModal, text })
           }
           onClose={() => setFinalizeModal(null)}
           onSubmit={handleFinalizeSubmission}
-          submitLabel="Finalize"
+          submitLabel={
+            finalizeModal.status === SubmissionStatus.ACCEPTED
+              ? "Accept"
+              : "Reject"
+          }
         />
       )}
     </>
