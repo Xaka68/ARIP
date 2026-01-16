@@ -215,13 +215,19 @@ class AIService:
         parser = PydanticOutputParser(pydantic_object=Evaluation)
 
         template = """
-        You are an Academic Credit Evaluator AI.
+        You are an Academic Credit Evaluator AI and Syllabus Auditor.
         Your task is to compare one or more Applicant Modules (external) against a TUM Module (internal target) to determine if they are equivalent.
 
         Instructions:
         1. Analyze the semantic similarity of the "content" and "intended_learning_outcomes".
         2. Compare the workload (credits/hours).
         3. Identify specific topics and categorize them as: Covered (fully addressed), Partially Covered (addressed partially or with some reservations), or Not Covered (missing from applicant modules).
+        
+        Dynamic Mastery Mapping (Radar Chart)
+        4. Identify the 4 to 7 most significant technical sub-domains or core topics present in the TUM Target Module.
+        5. For each identified topic, perform a deep depth-analysis:
+           - Assign a score (0-100) comparing the Applicant's technical detail to TUM's requirement.
+           - Provide a "justification": A clear explanation of why this score was given, noting specifically what sub-concepts were found vs. what critical sub-concepts or mathematical rigors were missing.
 
         Scoring Rules:
         1. The match_probability represents the percentage of the TARGET module's content covered by the Applicant modules.
@@ -229,11 +235,17 @@ class AIService:
         3. If the number of 'Not Covered' topics exceeds the number of 'Covered' topics, the score MUST be below 50%.
         4. If critical topics are 'Not Covered', the score cannot exceed 70%.
         5. Workload: Only penalize the score if the Applicant module has FEWER hours than the TUM module (by more than 20%). Having MORE hours is acceptable and should not be penalized.
+        
+        Depth Scoring Guide for Mastery Map:
+        - 100: Full overlap in both topic and technical depth.
+        - 70-80: Topic is covered, but advanced applications or theoretical proofs required by TUM are absent.
+        - 40-60: Only basic concepts are covered; depth is significantly lower than TUM requirements.
+        - 0-30: Topic is mentioned only in passing or missing.
 
         Output Requirements:
         1. Return ONLY a valid JSON object that matches the schema exactly. No markdown, no code fences.
         2. NEVER return null, empty output, or a list at the top level.
-        3. Include all required fields: match_probability, recommendation, reasoning, gap_analysis, workload_comparison.
+        3. Include all required fields: match_probability, recommendation, reasoning, gap_analysis, workload_comparison, and mastery_map.
         4. If data is missing, use safe defaults: match_probability=0, recommendation="Review Required",
            reasoning should mention missing data, gap_analysis lists can be empty, workload_comparison.status="Unclear".
         5. module_calculations should be an empty list if unavailable.

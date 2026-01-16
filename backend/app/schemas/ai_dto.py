@@ -49,12 +49,22 @@ class ModuleCalculationSummary(BaseModel):
     credits_calculation: Optional[CalculationDetails] = None
     grade_calculation: Optional[CalculationDetails] = None
 
+
+class MasteryData(BaseModel):
+    domain: str = Field(description="The specific sub-topic or domain identified by the AI (e.g., 'Vector Spaces', 'Asymptotic Analysis')")
+    score: int = Field(description="Score from 0-100 representing the depth and breadth coverage compared to TUM requirements")
+    justification: str = Field(description="A clear explanation of why this score was given, noting specifically what was covered vs what was missing in terms of depth.")
+
 class Evaluation(BaseModel):
     match_probability: int = Field(description="Integer (0-100) representing the percentage of the TARGET module's content covered by the Applicant modules")
     recommendation: str = Field(description="'Approve', 'Review Required', 'Reject'")
     reasoning: str = Field(description="Concise explanation of how the combined courses meet or fail the requirements")
     gap_analysis: GapAnalysis
     workload_comparison: WorkloadComparison
+    mastery_map: List[MasteryData] = Field(
+        default_factory=list, 
+        description="A list of core academic domains identified dynamically by the AI and their coverage justification."
+    )
     module_calculations: Optional[List[ModuleCalculationSummary]] = Field(
         default=None, description="Converted credits and grades for each applicant module."
     )

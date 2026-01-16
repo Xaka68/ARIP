@@ -103,6 +103,7 @@ export interface GapAnalysis {
 export interface MasteryData {
   domain: string;
   score: number;
+  justification: string;
 }
 
 export interface DynamicAnalysis {

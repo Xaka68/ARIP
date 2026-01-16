@@ -84,13 +84,22 @@ const ComparisonReport: React.FC<ComparisonReportProps> = ({ evaluation }) => {
       </div>
 
       {/* 4. Mapping Section: Radar Chart */}
+      {/* Inside ComparisonReport.tsx */}
       <div className="bg-white dark:bg-gray-800 p-6 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm">
-         <h3 className="text-sm font-bold mb-4 flex items-center gap-2 text-gray-700 dark:text-gray-200">
-            <ShieldCheck className="text-indigo-500" /> AI Competency Mapping
-         </h3>
-         <div className="flex justify-center h-[320px]">
+        <h3 className="text-sm font-bold mb-4 flex items-center gap-2 text-gray-700 dark:text-gray-200">
+          <ShieldCheck className="text-indigo-500" /> Topic Depth Analysis
+        </h3>
+        
+        <div className="grid grid-cols-1 gap-8 items-start">
+          {/* The Radar Chart now handles justifications via tooltips */}
+          <div className="flex justify-center h-[350px] bg-gray-50/30 dark:bg-gray-900/10 rounded-xl border border-dashed border-gray-200 dark:border-gray-700">
             <MasteryRadar data={evaluation.mastery_map || []} />
-         </div>
+          </div>
+          
+          <p className="text-[10px] text-center text-gray-400 italic italic uppercase tracking-tighter">
+            Hover over the chart points to see detailed depth justifications
+          </p>
+        </div>
       </div>
     </div>
   );

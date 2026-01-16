@@ -6,7 +6,7 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
   ResponsiveContainer,
-  Tooltip
+  Tooltip,
 } from 'recharts';
 import { MasteryData } from '../../types';
 
@@ -15,39 +15,55 @@ interface MasteryRadarProps {
 }
 
 const MasteryRadar: React.FC<MasteryRadarProps> = ({ data }) => {
-  // Recharts Radar expects the data keys to match the ones in Radar component
-  const chartData = data.map(item => ({
-    subject: item.domain,
-    A: item.score,
-    fullMark: 100,
-  }));
+  // Custom Tooltip Component to show Justification
+  const CustomTooltip = ({ active, payload }: any) => {
+    if (active && payload && payload.length) {
+      const item = payload[0].payload; // Access the full MasteryData object
+      return (
+        <div className="bg-white dark:bg-gray-900 p-3 border border-gray-200 dark:border-gray-700 shadow-xl rounded-lg max-w-xs animate-in fade-in zoom-in duration-200">
+          <div className="flex justify-between items-center gap-4 mb-2 border-b border-gray-100 dark:border-gray-800 pb-1">
+            <span className="text-xs font-bold text-gray-800 dark:text-gray-100">
+              {item.domain}
+            </span>
+            <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono font-bold text-white ${
+              item.score >= 80 ? 'bg-green-600' : item.score >= 50 ? 'bg-amber-500' : 'bg-red-500'
+            }`}>
+              {item.score}%
+            </span>
+          </div>
+          <p className="text-[11px] text-gray-600 dark:text-gray-400 italic leading-relaxed">
+            {item.justification}
+          </p>
+        </div>
+      );
+    }
+    return null;
+  };
 
   return (
-    <div className="h-80 w-full mt-4">
+    <div className="h-full w-full min-h-[300px]">
       <ResponsiveContainer width="100%" height="100%">
-        <RadarChart cx="50%" cy="50%" outerRadius="80%" data={chartData}>
+        <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
           <PolarGrid stroke="#e2e8f0" />
           <PolarAngleAxis 
-            dataKey="subject" 
+            dataKey="domain" 
             tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }}
           />
           <PolarRadiusAxis 
             angle={30} 
             domain={[0, 100]} 
-            tick={false}
-            axisLine={false}
+            tick={false} 
+            axisLine={false} 
           />
+          <Tooltip content={<CustomTooltip />} />
           <Radar
-            name="Applicant Mastery"
-            dataKey="A"
-            stroke="#3b82f6"
-            fill="#3b82f6"
-            fillOpacity={0.5}
-            animationDuration={1500}
-          />
-          <Tooltip 
-             contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-             formatter={(value: number) => [`${value}%`, 'Mastery Score']}
+            name="Coverage"
+            dataKey="score"
+            stroke="#4f46e5"
+            fill="#4f46e5"
+            fillOpacity={0.4}
+            dot={{ r: 4, fillOpacity: 1 }}
+            activeDot={{ r: 6 }}
           />
         </RadarChart>
       </ResponsiveContainer>
