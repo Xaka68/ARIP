@@ -10,6 +10,7 @@ from app.services.exceptions import LLMLimitError
 
 import logging
 import base64
+from threading import Lock
 
 # Imports for LangChain and Google Gemini
 from langchain_core.prompts import ChatPromptTemplate
@@ -20,6 +21,10 @@ from google.api_core.exceptions import ResourceExhausted, TooManyRequests
 logger = logging.getLogger(__name__)
 ## TODO : Create methods to interact with the AI @Xavier, @Luca @Oumaima
 
+# Process-wide LLM call counter for the current app session.
+_llm_call_lock = Lock()
+_llm_call_count = 0
+
 class AIService:
     def __init__(self, settings: Settings):
         self.llm = ChatGoogleGenerativeAI(
@@ -28,6 +33,24 @@ class AIService:
             temperature=0,
             response_mime_type="application/json",
         )
+        self.max_llm_calls = settings.max_llm_calls
+        self.debug_logging = settings.debug_logging
+        if self.debug_logging:
+            logger.setLevel(logging.DEBUG)
+
+    def _consume_llm_call(self) -> None:
+        if self.max_llm_calls is None:
+            return
+        global _llm_call_count
+        with _llm_call_lock:
+            if self.max_llm_calls < 1 or _llm_call_count >= self.max_llm_calls:
+                raise LLMLimitError("LLM call limit reached for this session.")
+            _llm_call_count += 1
+            logger.info(
+                "LLM call count: %s/%s",
+                _llm_call_count,
+                self.max_llm_calls,
+            )
 
     @staticmethod
     def _is_llm_limit_error(exc: Exception) -> bool:
@@ -50,14 +73,33 @@ class AIService:
         )
         return any(marker in message for marker in limit_markers)
 
-    def _invoke_chain(self, chain, payload):
+    @staticmethod
+    def _raw_llm_output(response) -> str:
+        raw_text = getattr(response, "content", response)
+        if raw_text is None:
+            return "null"
+        if isinstance(raw_text, str):
+            return raw_text
+        return str(raw_text)
+
+    def _invoke_chain(self, prompt, payload, parser):
+        self._consume_llm_call()
         try:
-            return chain.invoke(payload)
+            chain = prompt | self.llm
+            response = chain.invoke(payload)
         except Exception as exc:
             if self._is_llm_limit_error(exc):
                 raise LLMLimitError(
                     "LLM limit reached. Please try again later."
                 ) from exc
+            raise
+        raw_text = self._raw_llm_output(response)
+        try:
+            return parser.parse(raw_text)
+        except Exception as exc:
+            if self.debug_logging:
+                logger.debug("LLM output parse failed: %s", exc)
+                logger.debug("LLM raw output: %s", raw_text)
             raise
 
     @staticmethod
@@ -141,9 +183,7 @@ class AIService:
         """
         prompt = ChatPromptTemplate.from_template(template)
 
-        chain = prompt | self.llm | parser
-
-        return self._invoke_chain(chain, {
+        return self._invoke_chain(prompt, {
             "raw_text": raw_text,
             "format_instructions": parser.get_format_instructions(),
             "credit_system_translation": credit_translation_str,
@@ -152,7 +192,7 @@ class AIService:
             "student_code": student_metadata["module_code"],
             "student_credits": student_metadata["credits"],
             "student_grade": student_metadata["grade"],
-        })
+        }, parser)
 
     # Compare extracted module data against reference TUM module data
     def compare_module_data(self, extracted_data, reference_data) -> Evaluation:
@@ -190,6 +230,14 @@ class AIService:
         4. If critical topics are 'Not Covered', the score cannot exceed 70%.
         5. Workload: Only penalize the score if the Applicant module has FEWER hours than the TUM module (by more than 20%). Having MORE hours is acceptable and should not be penalized.
 
+        Output Requirements:
+        1. Return ONLY a valid JSON object that matches the schema exactly. No markdown, no code fences.
+        2. NEVER return null, empty output, or a list at the top level.
+        3. Include all required fields: match_probability, recommendation, reasoning, gap_analysis, workload_comparison.
+        4. If data is missing, use safe defaults: match_probability=0, recommendation="Review Required",
+           reasoning should mention missing data, gap_analysis lists can be empty, workload_comparison.status="Unclear".
+        5. module_calculations should be an empty list if unavailable.
+
         Input Data 1: TUM Module (Target)
         {reference_data_str}
 
@@ -200,13 +248,11 @@ class AIService:
         """
         prompt = ChatPromptTemplate.from_template(template)
 
-        chain = prompt | self.llm | parser
-
-        return self._invoke_chain(chain, {
+        return self._invoke_chain(prompt, {
             "reference_data_str": json.dumps(reference_data, indent=2),
             "applicant_modules_str": applicant_modules_str,
             "format_instructions": parser.get_format_instructions(),
-        })
+        }, parser)
 
     def perform_visual_ocr(self, image_bytes_list):
         logger.info(f"Triggering Gemini Visual OCR for {len(image_bytes_list)} images.")
@@ -239,6 +285,7 @@ class AIService:
 
         message = HumanMessage(content=content_parts)
 
+        self._consume_llm_call()
         try:
             response = self.llm.invoke([message])
             return response.content
@@ -271,14 +318,14 @@ class AIService:
         {raw_text}
         """
         prompt = ChatPromptTemplate.from_template(template)
-        chain = prompt | self.llm | parser
 
         return self._invoke_chain(
-            chain,
+            prompt,
             {
                 "raw_text": raw_text,
                 "format_instructions": parser.get_format_instructions(),
-            }
+            },
+            parser,
         )
 
     def translate_grading_system(self, raw_text: str) -> GradingSystemTranslation:
@@ -310,13 +357,13 @@ class AIService:
         {raw_text}
         """
         prompt = ChatPromptTemplate.from_template(template)
-        chain = prompt | self.llm | parser
 
         return self._invoke_chain(
-            chain,
+            prompt,
             {
                 "raw_text": raw_text,
                 "tum_formula": tum_formula,
                 "format_instructions": parser.get_format_instructions(),
-            }
+            },
+            parser,
         )
