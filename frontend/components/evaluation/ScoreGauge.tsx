@@ -48,7 +48,7 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, label }) => {
           />
         </svg>
         <div className="absolute flex flex-col items-center justify-center text-slate-800">
-          <span className="text-4xl font-bold">{score}%</span>
+          <span className="text-2xl font-bold">{score}%</span>
         </div>
       </div>
       <h3 className="mt-4 text-lg font-medium text-slate-600">{label}</h3>
