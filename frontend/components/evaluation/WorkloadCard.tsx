@@ -17,12 +17,12 @@ const WorkloadCard: React.FC<WorkloadCardProps> = ({ data }) => {
   const hours = matches ? parseInt(matches[1]) : 0;
 
   return (
-    <div className="flex flex-col p-6 bg-white rounded-xl shadow-sm border border-slate-100 h-full">
+    <div className="flex flex-col p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-slate-100 dark:border-gray-700 h-full">
       <div className="flex items-center gap-2 mb-4">
-        <div className={`p-2 rounded-lg ${isSufficient ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+        <div className={`p-2 rounded-lg ${isSufficient ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-300' : 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-300'}`}>
           <Clock size={24} />
         </div>
-        <h3 className="text-lg font-semibold text-slate-800">Workload Check</h3>
+        <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100">Workload Check</h3>
       </div>
       
       <div className="flex-grow flex flex-col justify-center">
@@ -32,11 +32,11 @@ const WorkloadCard: React.FC<WorkloadCardProps> = ({ data }) => {
            ) : (
              <AlertCircle className="text-red-500" size={20} />
            )}
-           <span className={`font-bold text-xl ${isSufficient ? 'text-green-700' : 'text-red-700'}`}>
+           <span className={`font-bold text-xl ${isSufficient ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}`}>
              {data.status}
            </span>
         </div>
-        <p className="text-slate-600 text-sm leading-relaxed">
+        <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
           {data.details}
         </p>
       </div>

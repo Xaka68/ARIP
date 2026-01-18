@@ -17,7 +17,7 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, label }) => {
   else if (score < 80) colorClass = "text-amber-500";
 
   return (
-    <div className="flex flex-col items-center justify-center p-6 bg-white rounded-xl shadow-sm border border-slate-100 h-full">
+    <div className="flex flex-col items-center justify-center p-6 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-slate-100 dark:border-gray-700 h-full">
       <div className="relative flex items-center justify-center">
         <svg
           height={radius * 2}
@@ -29,7 +29,7 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, label }) => {
             fill="transparent"
             strokeWidth={stroke}
             strokeDasharray={circumference + ' ' + circumference}
-            className="text-slate-100"
+            className="text-slate-100 dark:text-slate-700"
             r={normalizedRadius}
             cx={radius}
             cy={radius}
@@ -47,11 +47,11 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, label }) => {
             cy={radius}
           />
         </svg>
-        <div className="absolute flex flex-col items-center justify-center text-slate-800">
+        <div className="absolute flex flex-col items-center justify-center text-slate-800 dark:text-slate-100">
           <span className="text-2xl font-bold">{score}%</span>
         </div>
       </div>
-      <h3 className="mt-4 text-lg font-medium text-slate-600">{label}</h3>
+      <h3 className="mt-4 text-lg font-medium text-slate-600 dark:text-slate-300">{label}</h3>
     </div>
   );
 };
