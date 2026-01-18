@@ -42,6 +42,18 @@ class SubmissionService:
         return self.repo.list(self.db, with_children=True)
 
     def create_submission(self, payload: SubmissionCreate) -> Application:
+        """
+        Create a new student submission application.
+        
+        Orchestrates the creation of:
+        - The main Application record with personal info and system translations
+        - Recognition mappings for each requested TUM module
+        - External module records for previous learnings
+        - Linkages between external modules and recognition requests
+        - Initial message threads, if provided
+        
+        Performs a single transaction commit at the end to ensure data integrity.
+        """
         grading_system_payload = self._attach_translation(
             payload.gradingSystem, payload.gradingSystemTranslation
         )
@@ -113,6 +125,24 @@ class SubmissionService:
         recognition_id: int,
         payload: RecognitionUpdate,
     ) -> Application:
+        """
+        Update a specific recognition mapping within a submission.
+        
+        Used by professors and admins to update recognition status, add evaluations,
+        attach notes, or append messages to the recognition thread.
+        
+        Args:
+            submission_id: ID of the parent application
+            recognition_id: ID of the recognition mapping to update
+            payload: Update data including status, notes, evaluation, and optional message
+            
+        Returns:
+            The refreshed Application with all child relationships loaded
+            
+        Raises:
+            SubmissionNotFoundError: If the submission doesn't exist
+            RecognitionNotFoundError: If the recognition mapping doesn't exist
+        """
         if self.repo.get(self.db, submission_id) is None:
             raise SubmissionNotFoundError
 
@@ -144,6 +174,16 @@ class SubmissionService:
         return refreshed
 
     def _add_message(self, recognition_id: int, message: MessageEntry) -> None:
+        """
+        Add a message to a recognition mapping's message thread.
+        
+        Internal helper method that converts MessageEntry to repository DTO
+        and persists it without committing (caller handles transaction).
+        
+        Args:
+            recognition_id: ID of the recognition mapping
+            message: Message data including sender, text, and optional attachments
+        """
         attachments = (
             [attachment.model_dump() for attachment in message.attachments]
             if message.attachments

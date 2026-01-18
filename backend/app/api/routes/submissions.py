@@ -15,6 +15,9 @@ router = APIRouter(prefix="/submissions", tags=["submissions"])
 def list_submissions(
     service: SubmissionService = Depends(get_submission_service),
 ) -> List[SubmissionRead]:
+    """
+    Retrieve all student submissions from the database.
+    """
     return [serialize_submission(sub) for sub in service.list_submissions()]
 
 
@@ -23,6 +26,9 @@ def create_submission(
     payload: SubmissionCreate,
     service: SubmissionService = Depends(get_submission_service),
 ) -> SubmissionRead:
+    """
+    Create a new student submission for course recognition.  I.E., a new Application object is created.
+    """
     record = service.create_submission(payload)
     return serialize_submission(record)
 
@@ -37,6 +43,9 @@ def update_recognition(
     payload: RecognitionUpdate,
     service: SubmissionService = Depends(get_submission_service),
 ) -> SubmissionRead:
+    """
+    Update a recognition entry for a specific submission.
+    """
     try:
         record = service.update_recognition(submission_id, recognition_id, payload)
         return serialize_submission(record)

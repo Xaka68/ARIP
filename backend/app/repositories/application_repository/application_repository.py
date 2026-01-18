@@ -96,6 +96,26 @@ class ApplicationAggregateRepository:
         limit: int = 100,
         with_children: bool = False,
     ) -> list[Application]:
+        """
+        Retrieve a paginated list of applications, optionally with all child relationships.
+        
+        Args:
+            session: SQLAlchemy database session
+            offset: Number of records to skip (for pagination)
+            limit: Maximum number of records to return (default 100)
+            with_children: If True, eagerly loads all child relationships to avoid N+1 queries:
+                - recognition_mappings → course_mappings → external_module
+                - recognition_mappings → messages
+                - recognition_mappings → tum_module
+                - external_modules
+                
+        Returns:
+            List of Application objects ordered by created_at (newest first)
+            
+        Note:
+            When with_children=True, uses SQLAlchemy's selectinload to efficiently
+            fetch all nested relationships in a minimal number of queries.
+        """
         stmt = (
             select(Application)
             .order_by(Application.created_at.desc())
