@@ -40,6 +40,10 @@ class SubmissionService:
 
     def list_submissions(self) -> list[Application]:
         return self.repo.list(self.db, with_children=True)
+    
+    def get_submissions_by_student_id(self, student_id: str) -> list[Application]:
+        """Get all submissions for a specific student."""
+        return self.repo.get_by_student_id(self.db, student_id, with_children=True)
 
     def create_submission(self, payload: SubmissionCreate) -> Application:
         """

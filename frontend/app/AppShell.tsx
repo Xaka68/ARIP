@@ -6,22 +6,21 @@ import BottomNav from "../components/layout/BottomNav";
 import DarkModeToggle from "../components/layout/DarkModeToggle";
 import AuthModal from "../components/layout/AuthModal";
 import GradeCalculatorPopover from "../components/layout/GradeCalculatorPopover";
-import { AuthUser, TUMModule } from "../types";
+import { TUMModule } from "../types";
 import { api } from "../services/api";
+import { useAuth } from "../contexts/AuthContext";
 
 type View = "student" | "admin" | "professor";
 
 const AppShell: React.FC = () => {
+  const auth = useAuth();
   const [view, setView] = useState<View>("student");
   const [darkMode, setDarkMode] = useState(false);
   const [tumModules, setTumModules] = useState<TUMModule[]>([]);
   const [modulesError, setModulesError] = useState<string | null>(null);
   const [modulesLoading, setModulesLoading] = useState(true);
-  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
-  const [authEmailOrMatric, setAuthEmailOrMatric] = useState("");
-  const [authPassword, setAuthPassword] = useState("");
   const [studentMode, setStudentMode] = useState<"new" | "submissions">("new");
   const [pendingRole, setPendingRole] = useState<View>("student");
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -65,48 +64,28 @@ const AppShell: React.FC = () => {
     }
   }, [darkMode]);
 
-  useEffect(() => {
-    const raw = localStorage.getItem("authUser");
-    if (raw) {
-      try {
-        setAuthUser(JSON.parse(raw));
-      } catch {
-        localStorage.removeItem("authUser");
-      }
-    }
-  }, []);
-
   const openAuth = (mode: "login" | "register") => {
     setAuthMode(mode);
     setShowAuthModal(true);
     setAccountMenuOpen(false);
   };
 
-  const handleAuthSubmit = () => {
-    if (!authEmailOrMatric || !authPassword) {
-      alert("Please enter your email/matriculation and password.");
-      return;
-    }
-    const role = pendingRole || view;
-    const user: AuthUser = {
-      emailOrMatriculation: authEmailOrMatric,
-      role: role as AuthUser["role"],
-    };
-    setAuthUser(user);
-    localStorage.setItem("authUser", JSON.stringify(user));
+  const handleAuthSuccess = () => {
     setShowAuthModal(false);
     setAccountMenuOpen(false);
-    setAuthPassword("");
   };
 
   const handleLogout = () => {
-    setAuthUser(null);
-    localStorage.removeItem("authUser");
+    auth.logout();
     setAccountMenuOpen(false);
+    // Redirect to student view if logging out from protected view
+    if (view !== "student") {
+      navigateView("student");
+    }
   };
 
   const accountOptions = () => {
-    if (!authUser) return [];
+    if (!auth.user) return [];
     if (view === "student") {
       return [
         {
@@ -130,19 +109,22 @@ const AppShell: React.FC = () => {
       "",
       next === "student" ? "/student" : next === "admin" ? "/admin" : "/prof"
     );
-    if (next !== "student") {
-      setPendingRole(next);
-    }
+    setPendingRole(next);
   };
 
   const authorized =
-    (view === "student" && (!authUser || authUser.role === "student")) ||
-    (view === "admin" && authUser?.role === "admin") ||
-    (view === "professor" && authUser?.role === "professor");
+    (view === "student" && (!auth.user || auth.user.role === "student")) ||
+    (view === "admin" && auth.user?.role === "admin") ||
+    (view === "professor" && auth.user?.role === "professor");
 
   const requireRole = (role: View) => {
     setPendingRole(role);
     openAuth("login");
+  };
+
+  const getUserDisplayName = () => {
+    if (!auth.user) return "";
+    return `${auth.user.first_name} ${auth.user.last_name}`;
   };
 
   return (
@@ -154,7 +136,7 @@ const AppShell: React.FC = () => {
         />
         {view === "admin" && <GradeCalculatorPopover />}
         <div className="relative">
-          {!authUser ? (
+          {!auth.user ? (
             <button
               onClick={() => {
                 openAuth("login");
@@ -170,7 +152,7 @@ const AppShell: React.FC = () => {
                 onClick={() => setAccountMenuOpen((prev) => !prev)}
                 className="px-4 py-2 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm font-medium shadow-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-all"
               >
-                My Account
+                {getUserDisplayName()}
               </button>
               {accountMenuOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-xl py-2">
@@ -205,7 +187,7 @@ const AppShell: React.FC = () => {
             )}
             <StudentView
               tumModules={tumModules}
-              authUser={authUser}
+              authUser={auth.user}
               onRequestLogin={() => requireRole("student")}
               studentMode={studentMode}
               setStudentMode={setStudentMode}
@@ -237,8 +219,8 @@ const AppShell: React.FC = () => {
           ))}
         {view === "professor" &&
           (authorized ? (
-            authUser ? (
-              <ProfessorView modules={tumModules} authUser={authUser} />
+            auth.user ? (
+              <ProfessorView modules={tumModules} authUser={auth.user} />
             ) : null
           ) : (
             <div className="container mx-auto p-4 sm:p-6 lg:p-8">
@@ -259,22 +241,9 @@ const AppShell: React.FC = () => {
       <AuthModal
         open={showAuthModal}
         mode={authMode}
-        emailOrMatric={authEmailOrMatric}
-        password={authPassword}
-        onChangeEmail={setAuthEmailOrMatric}
-        onChangePassword={setAuthPassword}
-        onCancel={() => {
-          setShowAuthModal(false);
-          setAuthPassword("");
-        }}
-        onSubmitLogin={() => {
-          setAuthMode("login");
-          handleAuthSubmit();
-        }}
-        onSubmitRegister={() => {
-          setAuthMode("register");
-          handleAuthSubmit();
-        }}
+        onCancel={() => setShowAuthModal(false)}
+        onSuccess={handleAuthSuccess}
+        targetRole={pendingRole}
       />
     </div>
   );

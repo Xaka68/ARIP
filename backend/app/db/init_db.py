@@ -8,6 +8,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.db.base import Base
 from app.db.seed_modules import seed_tum_modules
+from app.db.seed_users import seed_all_users
 from app.db.session import get_engine, get_session_factory
 
 logger = logging.getLogger(__name__)
@@ -30,5 +31,6 @@ def init_db(retries: int = 10, delay_seconds: float = 1.0) -> None:
     session = get_session_factory()()
     try:
         seed_tum_modules(session)
+        seed_all_users(session)  # Seed admin and professor accounts
     finally:
         session.close()

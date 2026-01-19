@@ -29,14 +29,29 @@ class AuthService:
         if not verify_password(password, user.password_hash):
             return None
         return user
+    
+    def authenticate_by_identifier(self, session: Session, identifier: str, password: str) -> User | None:
+        """Authenticate user by email, matriculation number, or username."""
+        
+        user = self._users.get_user_by_identifier(session, identifier)
+        if user is None:
+            return None
+        if not verify_password(password, user.password_hash):
+            return None
+        return user
 
     def issue_token(self, user: User) -> str:
         """Issue a JWT access token with subject and role claims."""
 
-        payload = {"subject": str(user.id), "role": user.role}
+        payload = {"subject": user.id, "role": user.role}
         return create_access_token(payload)
 
     def register_user(self, session: Session, payload: UserCreate) -> User:
         """Create a user account using repository hashing logic."""
 
         return self._users.create_user(session, payload)
+    
+    def register_student(self, session: Session, payload: UserCreate) -> User:
+        """Create a student account with matriculation number."""
+        
+        return self._users.create_student(session, payload)

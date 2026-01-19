@@ -57,16 +57,39 @@ def get_current_user(
     )
     try:
         payload = decode_access_token(token)
-        subject = payload.get("sub")
+        subject = payload.get("subject")
         if subject is None:
             raise credentials_error
-        user_id = int(subject)
+        user_id = subject
     except (JWTError, ValueError):
         raise credentials_error
 
     user = UserRepository().get_user(session, user_id)
     if user is None or not user.is_active:
         raise credentials_error
+    return user
+
+
+def get_current_user_optional(
+        token: str | None = Depends(OAuth2PasswordBearer(tokenUrl="auth/token", auto_error=False)),
+        session: Session = Depends(get_db),
+) -> User | None:
+    """Resolve the current user from a JWT token, or return None if not authenticated."""
+    if token is None:
+        return None
+    
+    try:
+        payload = decode_access_token(token)
+        subject = payload.get("subject")
+        if subject is None:
+            return None
+        user_id = subject
+    except (JWTError, ValueError):
+        return None
+
+    user = UserRepository().get_user(session, user_id)
+    if user is None or not user.is_active:
+        return None
     return user
 
 

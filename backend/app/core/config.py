@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(
         default=30, validation_alias="ACCESS_TOKEN_EXPIRE_MINUTES"
     )
+    
+    # Admin account credentials
+    admin_username: str = Field(default="admin.tum", validation_alias="ADMIN_USERNAME")
+    admin_first_name: str = Field(default="Admin", validation_alias="ADMIN_FIRST_NAME")
+    admin_last_name: str = Field(default="TUM", validation_alias="ADMIN_LAST_NAME")
+    admin_password: str = Field(default="Admin2024", validation_alias="ADMIN_PASSWORD")
 
     allowed_origins: List[AnyHttpUrl] = Field(
         default=[

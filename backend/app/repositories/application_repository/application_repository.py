@@ -137,6 +137,34 @@ class ApplicationAggregateRepository:
             )
         result = session.execute(stmt)
         return list(result.scalars())
+    
+    def get_by_student_id(
+        self,
+        session: Session,
+        student_id: str,
+        with_children: bool = False,
+    ) -> list[Application]:
+        """Get all applications for a specific student."""
+        stmt = (
+            select(Application)
+            .where(Application.student_id == student_id)
+            .order_by(Application.created_at.desc())
+        )
+        if with_children:
+            stmt = stmt.options(
+                selectinload(Application.recognition_mappings)
+                .selectinload(RecognitionMapping.course_mappings)
+                .selectinload(CourseMapping.external_module),
+                selectinload(Application.recognition_mappings).selectinload(
+                    RecognitionMapping.messages
+                ),
+                selectinload(Application.recognition_mappings).selectinload(
+                    RecognitionMapping.tum_module
+                ),
+                selectinload(Application.external_modules),
+            )
+        result = session.execute(stmt)
+        return list(result.scalars())
 
     def create(
         self, session: Session, payload: ApplicationCreate, commit: bool = True
