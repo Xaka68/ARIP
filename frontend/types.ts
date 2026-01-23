@@ -180,6 +180,7 @@ export interface ModuleSuggestion {
   title: string;
   similarity_score: number;
   brief_description?: string;
+  keywords?: string[];
   credits?: number;
   level?: string;
 }

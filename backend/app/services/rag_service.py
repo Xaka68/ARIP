@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.db.models import TumModule
 from app.schemas.ai_dto import ModuleSuggestion
 from app.core.config import get_settings
+from app.services.keyword_service import KeywordExtractionService
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +34,7 @@ class RAGService:
             model="text-embedding-3-small",
             api_key=settings.openai_api_key
         )
+        self.keyword_service = KeywordExtractionService()
         self.vector_store = self._build_vector_store(db_session)
         logger.info("RAGService initialized with %d TUM modules", 
                     len(self.vector_store.store) if hasattr(self.vector_store, 'store') else 0)
@@ -97,12 +99,16 @@ class RAGService:
         
         suggestions = []
         for doc, score in results:
+            # Extract top 5 keywords from suggested module
+            module_keywords = self.keyword_service.extract_keywords(doc.page_content, limit=5)
+            
             suggestions.append(
                 ModuleSuggestion(
                     module_id=doc.metadata["module_id"],
                     title=doc.metadata["title_en"],
                     similarity_score=score,
                     brief_description=doc.page_content[:200] + "..." if len(doc.page_content) > 200 else doc.page_content,
+                    keywords=module_keywords,
                     credits=doc.metadata.get("credits"),
                     level=doc.metadata.get("level")
                 )
