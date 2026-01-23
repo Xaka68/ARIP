@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import TumModule
 from app.db.models import TumModule
-from app.schemas.ai_dto import ModuleSuggestion, ContentAndOutcomes
+from app.schemas.ai_dto import ModuleSuggestion
 from app.core.config import get_settings
 from app.services.ai_service import AIService
 
@@ -99,13 +99,11 @@ class RAGService:
         query = self._format_for_embedding(content, outcomes)
         results = self.vector_store.similarity_search_with_score(query, k=top_k)
         
-        # Prepare data for LLM topic extraction
         tum_modules_content = {
             doc.metadata["module_id"]: doc.page_content
             for doc, _ in results
         }
         
-        # Extract common topics using LLM
         common_topics_map = self.ai_service.extract_common_topics(query, tum_modules_content)
         
         suggestions = []
