@@ -13,7 +13,6 @@ from langchain_core.documents import Document
 from sqlalchemy.orm import Session
 
 from app.db.models import TumModule
-from app.db.models import TumModule
 from app.schemas.ai_dto import ModuleSuggestion
 from app.core.config import get_settings
 from app.services.ai_service import AIService
