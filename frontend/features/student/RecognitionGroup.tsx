@@ -444,6 +444,16 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
                                 {suggestion.level}
                               </div>
                             )}
+                            {suggestion.keywords && suggestion.keywords.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                                <span className="text-xs text-purple-800 dark:text-purple-300 mr-1">Similar topics :</span>
+                                {suggestion.keywords.map((kw, i) => (
+                                  <span key={i} className="text-[10px] px-1.5 py-0.5 bg-purple-100 dark:bg-purple-800 text-purple-700 dark:text-purple-300 rounded-full border border-purple-200 dark:border-purple-700">
+                                    {kw}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                             <div className="text-xs text-purple-600 dark:text-purple-400 mt-1">
                               {suggestion.credits} Credits • {Math.round(suggestion.similarity_score * 100)}% Match
                             </div>
