@@ -130,6 +130,7 @@ class ModuleSuggestion(BaseModel):
     title: str
     similarity_score: float
     brief_description: Optional[str] = None
+    keywords: List[str] = []
     credits: Optional[float] = None
     level: Optional[str] = None
 

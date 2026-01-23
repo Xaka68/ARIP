@@ -13,8 +13,10 @@ from langchain_core.documents import Document
 from sqlalchemy.orm import Session
 
 from app.db.models import TumModule
-from app.schemas.ai_dto import ModuleSuggestion
+from app.db.models import TumModule
+from app.schemas.ai_dto import ModuleSuggestion, ContentAndOutcomes
 from app.core.config import get_settings
+from app.services.ai_service import AIService
 
 logger = logging.getLogger(__name__)
 
@@ -27,8 +29,10 @@ class RAGService:
         
         Args:
             db_session: SQLAlchemy session for loading TUM modules
+            ai_service: Optional AIService. If not provided, it will be initialized.
         """
         settings = get_settings()
+        self.ai_service = AIService(settings)
         self.embeddings = OpenAIEmbeddings(
             model="text-embedding-3-small",
             api_key=settings.openai_api_key
@@ -95,14 +99,27 @@ class RAGService:
         query = self._format_for_embedding(content, outcomes)
         results = self.vector_store.similarity_search_with_score(query, k=top_k)
         
+        # Prepare data for LLM topic extraction
+        tum_modules_content = {
+            doc.metadata["module_id"]: doc.page_content
+            for doc, _ in results
+        }
+        
+        # Extract common topics using LLM
+        common_topics_map = self.ai_service.extract_common_topics(query, tum_modules_content)
+        
         suggestions = []
         for doc, score in results:
+            module_id = doc.metadata["module_id"]
+            topics = common_topics_map.get(module_id, [])
+            
             suggestions.append(
                 ModuleSuggestion(
-                    module_id=doc.metadata["module_id"],
+                    module_id=module_id,
                     title=doc.metadata["title_en"],
                     similarity_score=score,
                     brief_description=doc.page_content[:200] + "..." if len(doc.page_content) > 200 else doc.page_content,
+                    keywords=topics,
                     credits=doc.metadata.get("credits"),
                     level=doc.metadata.get("level")
                 )
