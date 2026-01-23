@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     database_url: str = Field(
         default="postgresql+psycopg://postgres:postgres@localhost:5432/arip"
     )
+    openai_api_key: str = Field(validation_alias="OPENAI_API_KEY")
 
     gemini_api_key: str = Field(validation_alias="GEMINI_API_KEY")
     gemini_model: str = Field(default="gemini-2.5-flash", validation_alias="GEMINI_MODEL")

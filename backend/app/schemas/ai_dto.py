@@ -115,3 +115,31 @@ class ExternalModulesExtractionResponse(BaseModel):
 class SystemTranslationRequest(BaseModel):
     document_base64: str
     mime_type: str
+
+
+# RAG-Related Schemas
+class ContentAndOutcomes(BaseModel):
+    """Lightweight extraction for RAG query."""
+    content: Optional[str] = None
+    intended_learning_outcomes: Optional[str] = None
+
+
+class ModuleSuggestion(BaseModel):
+    """Single TUM module suggestion from RAG."""
+    module_id: str
+    title: str
+    similarity_score: float
+    brief_description: Optional[str] = None
+    credits: Optional[float] = None
+    level: Optional[str] = None
+
+
+class SuggestModulesRequest(BaseModel):
+    """Request payload for /extract/suggest endpoint."""
+    raw_texts: List[str]
+
+
+class ModuleSuggestionsResponse(BaseModel):
+    """Response payload with top suggestions."""
+    suggestions: List[ModuleSuggestion]
+

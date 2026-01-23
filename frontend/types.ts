@@ -174,3 +174,16 @@ export interface ModuleCalculationSummary {
 export interface ComparisonResult {
   evaluation: Evaluation;
 }
+
+export interface ModuleSuggestion {
+  module_id: string;
+  title: string;
+  similarity_score: number;
+  brief_description?: string;
+  credits?: number;
+  level?: string;
+}
+
+export interface ModuleSuggestionsResponse {
+  suggestions: ModuleSuggestion[];
+}

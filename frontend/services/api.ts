@@ -194,4 +194,9 @@ export const api = {
         mime_type: payload.mimeType,
       }),
     }),
+  suggestTUMModules: (rawTexts: string[]) =>
+    request<{ suggestions: import("../types").ModuleSuggestion[] }>("/api/extract/suggest", {
+      method: "POST",
+      body: JSON.stringify({ raw_texts: rawTexts }),
+    }),
 };

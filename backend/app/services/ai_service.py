@@ -1,6 +1,7 @@
 import json
 from app.core.config import Settings
 from app.schemas.ai_dto import (
+    ContentAndOutcomes,
     CreditSystemTranslation,
     Evaluation,
     GradingSystemTranslation,
@@ -192,6 +193,44 @@ class AIService:
             "student_code": student_metadata["module_code"],
             "student_credits": student_metadata["credits"],
             "student_grade": student_metadata["grade"],
+        }, parser)
+
+    def extract_content_and_outcomes(self, raw_texts: list[str]) -> ContentAndOutcomes:
+        """Extract content and learning outcomes from one or more module descriptions.
+        
+        This is a lightweight LLM call specifically for RAG query preparation.
+        If modules are in non-English languages, they are translated first.
+        
+        Args:
+            raw_texts: List of raw text strings from external module documents
+            
+        Returns:
+            ContentAndOutcomes with synthesized content and learning outcomes
+        """
+        parser = PydanticOutputParser(pydantic_object=ContentAndOutcomes)
+        
+        combined_text = "\n=== NEXT MODULE ===\n".join(raw_texts)
+        
+        template = """You are analyzing academic course descriptions.
+
+IMPORTANT: If any module is in a non-English language, translate it to English first.
+
+Synthesize the COMBINED content and learning outcomes from all modules below into a single unified summary.
+
+Raw Input:
+{combined_text}
+
+{format_instructions}
+
+Respond with the content and intended_learning_outcomes fields filled in.
+The content should be a synthesized summary of the syllabus/topics from all modules.
+The intended_learning_outcomes should be a synthesized summary of all learning objectives.
+"""
+        prompt = ChatPromptTemplate.from_template(template)
+        
+        return self._invoke_chain(prompt, {
+            "combined_text": combined_text,
+            "format_instructions": parser.get_format_instructions(),
         }, parser)
 
     # Compare extracted module data against reference TUM module data
