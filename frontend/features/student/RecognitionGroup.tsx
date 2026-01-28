@@ -37,6 +37,71 @@ const LoadingSpinner: React.FC = () => (
   </div>
 );
 
+// Simulated Progress Bar - fills over ~20 seconds
+const ProgressBar: React.FC<{ isActive: boolean }> = ({ isActive }) => {
+  const [progress, setProgress] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!isActive) {
+      setProgress(0);
+      return;
+    }
+
+    // Reset progress when starting
+    setProgress(0);
+
+    // Simulate progress: fast at first, then slow down
+    const interval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 95) return prev; // Cap at 95% until done
+        // Logarithmic-ish progression: fast early, slow later
+        const increment = Math.max(0.5, (100 - prev) / 25);
+        return Math.min(95, prev + increment);
+      });
+    }, 200);
+
+    return () => clearInterval(interval);
+  }, [isActive]);
+
+  if (!isActive) return null;
+
+  return (
+    <div className="w-full mt-3">
+      <div className="flex justify-between text-xs text-purple-600 dark:text-purple-400 mb-1">
+        <span>Finding similar modules...</span>
+        <span>{Math.round(progress)}%</span>
+      </div>
+      <div className="h-2 bg-purple-100 dark:bg-purple-900/30 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-gradient-to-r from-purple-500 to-purple-600 rounded-full transition-all duration-200 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">
+        This may take 15-20 seconds
+      </p>
+    </div>
+  );
+};
+
+// Skeleton Card for suggestions while loading
+const SkeletonCard: React.FC = () => (
+  <div className="p-3 border border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-900/10 rounded-lg animate-pulse">
+    <div className="flex justify-between items-start">
+      <div className="w-full">
+        <div className="h-4 bg-purple-200 dark:bg-purple-800 rounded w-3/4 mb-2"></div>
+        <div className="h-3 bg-purple-100 dark:bg-purple-900 rounded w-1/2 mb-2"></div>
+        <div className="flex gap-1 mt-2">
+          <div className="h-4 bg-purple-100 dark:bg-purple-900 rounded-full w-16"></div>
+          <div className="h-4 bg-purple-100 dark:bg-purple-900 rounded-full w-20"></div>
+          <div className="h-4 bg-purple-100 dark:bg-purple-900 rounded-full w-14"></div>
+        </div>
+        <div className="h-3 bg-purple-100 dark:bg-purple-900 rounded w-24 mt-2"></div>
+      </div>
+    </div>
+  </div>
+);
+
 const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
   group,
   updateGroup,
@@ -417,6 +482,18 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
                   <span>{isSuggesting ? "Finding matches..." : "Get AI Suggestions"}</span>
                 </button>
 
+                {/* Progress bar and skeleton cards while loading */}
+                {isSuggesting && (
+                  <div className="mt-3 space-y-2">
+                    <ProgressBar isActive={isSuggesting} />
+                    <div className="mt-4 space-y-2">
+                      <SkeletonCard />
+                      <SkeletonCard />
+                      <SkeletonCard />
+                    </div>
+                  </div>
+                )}
+
                 {suggestions.length > 0 && !isSuggesting && (
                   <div className="mt-3 space-y-2">
                     <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mb-1">
@@ -424,7 +501,7 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
                       <div className="group relative">
                         <QuestionMarkCircleIcon className="w-3.5 h-3.5 cursor-help" />
                         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 p-2 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity w-64 text-center pointer-events-none z-10">
-                          These are AI-based suggestions based on document similarity to help you. You make the final choice.
+                          These suggestions, based on document similarity, are intended to help you but you make the final choice.
                         </div>
                       </div>
                     </div>
@@ -455,7 +532,7 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
                               </div>
                             )}
                             <div className="text-xs text-purple-600 dark:text-purple-400 mt-1">
-                              {suggestion.credits} Credits • {Math.round(suggestion.similarity_score * 100)}% Match
+                              {suggestion.credits} Credits
                             </div>
                           </div>
                         </div>

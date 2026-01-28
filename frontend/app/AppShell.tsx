@@ -117,6 +117,10 @@ const AppShell: React.FC = () => {
     (view === "admin" && auth.user?.role === "admin") ||
     (view === "professor" && auth.user?.role === "professor");
 
+  // Check if a non-student (admin/professor) is trying to access student view
+  const isNonStudentOnStudentView =
+    view === "student" && auth.user && auth.user.role !== "student";
+
   const requireRole = (role: View) => {
     setPendingRole(role);
     openAuth("login");
@@ -178,27 +182,42 @@ const AppShell: React.FC = () => {
       <BottomNav view={view} onNavigate={navigateView} />
 
       <div className="pt-4">
-        {view === "student" && (
-          <div>
-            {modulesError && (
-              <div className="mb-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-700">
-                {modulesError}
+        {view === "student" &&
+          (isNonStudentOnStudentView ? (
+            <div className="container mx-auto p-4 sm:p-6 lg:p-8">
+              <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-200 dark:border-gray-700 text-center">
+                <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                  You are logged in as {auth.user?.role}. Please log in with a student account to access this page.
+                </p>
+                <button
+                  onClick={() => requireRole("student")}
+                  className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
+                >
+                  Login as Student
+                </button>
               </div>
-            )}
-            <StudentView
-              tumModules={tumModules}
-              authUser={auth.user}
-              onRequestLogin={() => requireRole("student")}
-              studentMode={studentMode}
-              setStudentMode={setStudentMode}
-            />
-            {modulesLoading && (
-              <p className="mt-4 text-center text-sm text-gray-500">
-                Loading modules...
-              </p>
-            )}
-          </div>
-        )}
+            </div>
+          ) : (
+            <div>
+              {modulesError && (
+                <div className="mb-4 rounded-lg border border-red-300 bg-red-50 p-4 text-red-700">
+                  {modulesError}
+                </div>
+              )}
+              <StudentView
+                tumModules={tumModules}
+                authUser={auth.user}
+                onRequestLogin={() => requireRole("student")}
+                studentMode={studentMode}
+                setStudentMode={setStudentMode}
+              />
+              {modulesLoading && (
+                <p className="mt-4 text-center text-sm text-gray-500">
+                  Loading modules...
+                </p>
+              )}
+            </div>
+          ))}
         {view === "admin" &&
           (authorized ? (
             <AdministrativeView />

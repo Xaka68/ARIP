@@ -91,6 +91,7 @@ export interface AuthUser {
   email: string | null;
   role: UserRole;
   matriculation_number?: string | null;
+  modules_responsible_for?: string[];
   is_active: boolean;
   created_at?: string;
 }

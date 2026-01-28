@@ -31,3 +31,4 @@ class UserRead(BaseModel):
     role: str
     is_active: bool = True
     created_at: datetime | None = None
+    modules_responsible_for: list[str] | None = None

@@ -81,6 +81,7 @@ def seed_professor_accounts(session: Session) -> None:
             password_hash=hash_password(account['password']),
             role="professor",
             matriculation_number=None,
+            modules_responsible_for=account.get('courses', []),
             is_active=True
         )
         

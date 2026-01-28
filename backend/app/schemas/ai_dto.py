@@ -117,15 +117,15 @@ class SystemTranslationRequest(BaseModel):
     mime_type: str
 
 
-# RAG-Related Schemas
+# Semantic Search-Related Schemas
 class ContentAndOutcomes(BaseModel):
-    """Lightweight extraction for RAG query."""
+    """Lightweight extraction for semantic search query."""
     content: Optional[str] = None
     intended_learning_outcomes: Optional[str] = None
 
 
 class ModuleSuggestion(BaseModel):
-    """Single TUM module suggestion from RAG."""
+    """Single TUM module suggestion from the hyde semantic search."""
     module_id: str
     title: str
     similarity_score: float

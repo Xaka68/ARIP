@@ -3,161 +3,283 @@
     "first_name": "Amr",
     "last_name": "Abdelhafez",
     "username": "amr.abdelhafez",
-    "password": "59jG%2m#^uMj",
-    "role": "professor"
+    "password": "h(3K)APp6la3",
+    "role": "professor",
+    "courses": [
+      "INHN0018",
+      "CITHN2010"
+    ]
   },
   {
     "first_name": "Maribel",
     "last_name": "Acosta Deibe",
     "username": "maribel.acosta deibe",
-    "password": "nEXp%*vpgFtc",
-    "role": "professor"
+    "password": "e^f!vDmn(DgX",
+    "role": "professor",
+    "courses": [
+      "INHN0011",
+      "CITHN2009"
+    ]
   },
   {
     "first_name": "Hartwig",
     "last_name": "Anzt",
     "username": "hartwig.anzt",
-    "password": "5RNfx3Nxy)ds",
-    "role": "professor"
+    "password": "mwnQ^8pnPF1N",
+    "role": "professor",
+    "courses": [
+      "INHN0014",
+      "CITHN1002",
+      "CITHN2012",
+      "CITHN2003",
+      "CITHN2006",
+      "CITHN2011",
+      "CITHN2012",
+      "CITHN4015"
+    ]
   },
   {
     "first_name": "Miriam",
     "last_name": "Bird",
     "username": "miriam.bird",
-    "password": "w#SZ3TJfHLug",
-    "role": "professor"
+    "password": "wKFsjBzZZO@q",
+    "role": "professor",
+    "courses": [
+      "MGTHN0133"
+    ]
   },
   {
     "first_name": "Stefania",
     "last_name": "Centrone",
     "username": "stefania.centrone",
-    "password": "#A(2Tvc86fj0",
-    "role": "professor"
+    "password": "&1YseR5#c)7j",
+    "role": "professor",
+    "courses": [
+      "CITHN4016"
+    ]
   },
   {
     "first_name": "Chunyang",
     "last_name": "Chen",
     "username": "chunyang.chen",
-    "password": "(w9y9oV8TJXm",
-    "role": "professor"
+    "password": "h8cufZSl#2xV",
+    "role": "professor",
+    "courses": [
+      "MGTHN0097",
+      "MGTHN0130"
+    ]
   },
   {
     "first_name": "Alexander",
     "last_name": "Fraser",
     "username": "alexander.fraser",
-    "password": ")OgrLwb3iYzT",
-    "role": "professor"
+    "password": "HSr9j2b4x5M5",
+    "role": "professor",
+    "courses": [
+      "INHN0020",
+      "CITHN3002"
+    ]
   },
   {
     "first_name": "Jens",
     "last_name": "Förderer",
     "username": "jens.förderer",
-    "password": "%5$!DIP8dh)9",
-    "role": "professor"
+    "password": "vsePmsxiiG!f",
+    "role": "professor",
+    "courses": [
+      "WIHN0018"
+    ]
   },
   {
     "first_name": "Stephan",
     "last_name": "Günther",
     "username": "stephan.günther",
-    "password": "SfPu8chbinwZ",
-    "role": "professor"
+    "password": "R%MLMyZTxXvR",
+    "role": "professor",
+    "courses": [
+      "INHN0012",
+      "INHN0016"
+    ]
   },
   {
     "first_name": "Gudrun",
     "last_name": "Kiesmüller",
     "username": "gudrun.kiesmüller",
-    "password": "gkc1tuGfX3%l",
-    "role": "professor"
+    "password": "@cBQsg49N$mE",
+    "role": "professor",
+    "courses": [
+      "WIHN0019",
+      "WIHN0022"
+    ]
   },
   {
     "first_name": "Stephen",
     "last_name": "Kobourov",
     "username": "stephen.kobourov",
-    "password": "bben5i5u@Z%x",
-    "role": "professor"
+    "password": "3ClEse@WtR&H",
+    "role": "professor",
+    "courses": [
+      "CITHN1004",
+      "CITHN1005",
+      "CITHN1007",
+      "CITHN2007",
+      "CITHN2008",
+      "CITHN4017"
+    ]
   },
   {
     "first_name": "Philipp",
     "last_name": "Lergetporer",
     "username": "philipp.lergetporer",
-    "password": "h*(^#GM)7oXf",
-    "role": "professor"
+    "password": "zc6!6ZiiXNPi",
+    "role": "professor",
+    "courses": [
+      "MGTHN0137"
+    ]
   },
   {
     "first_name": "Chengguang",
     "last_name": "Li",
     "username": "chengguang.li",
-    "password": "Ol58ZashAep!",
-    "role": "professor"
+    "password": "8!yI$aNO9FHe",
+    "role": "professor",
+    "courses": []
   },
   {
     "first_name": "Michael",
     "last_name": "Luttenberger",
     "username": "michael.luttenberger",
-    "password": "K)jEPiLZmhjh",
-    "role": "professor"
+    "password": "i^8C7E&iCWr8",
+    "role": "professor",
+    "courses": [
+      "INHN0004",
+      "INHN0009",
+      "CITHN4018",
+      "CITHN4019"
+    ]
   },
   {
     "first_name": "Florian",
     "last_name": "Matthes",
     "username": "florian.matthes",
-    "password": "PRIXXkKxL2XS",
-    "role": "professor"
+    "password": "6l3mACoWV)Xf",
+    "role": "professor",
+    "courses": [
+      "INHN0015",
+      "INHN0021",
+      "INHN0008",
+      "INHN0013",
+      "CITHN50001",
+      "CITHN50002",
+      "CITHN50004",
+      "CITHN50005",
+      "CITHN50007",
+      "INHN0024",
+      "INHN0025",
+      "CITHN3001",
+      "CITHN7101",
+      "CITHN7501",
+      "CITHN4012",
+      "CITHN50001",
+      "CITHN50002",
+      "CITHN50004",
+      "CITHN50005",
+      "CITHN50007"
+    ]
   },
   {
     "first_name": "Martin",
     "last_name": "Meißner",
     "username": "martin.meißner",
-    "password": "blEWXNOcwuN3",
-    "role": "professor"
+    "password": "iTkAmMnCpyBK",
+    "role": "professor",
+    "courses": [
+      "MGTHN0135",
+      "MGTHN0095"
+    ]
   },
   {
     "first_name": "Sebastian",
     "last_name": "Müller",
     "username": "sebastian.müller",
-    "password": "0eKWhG2z%9M2",
-    "role": "professor"
+    "password": "A^FYtGh)YdFs",
+    "role": "professor",
+    "courses": [
+      "WIHN0219_E",
+      "WIHN0012"
+    ]
   },
   {
     "first_name": "Luise",
     "last_name": "Pufahl",
     "username": "luise.pufahl",
-    "password": "6vM%n^Oh8prH",
-    "role": "professor"
+    "password": "&H78I799*Y&@",
+    "role": "professor",
+    "courses": [
+      "INHN0017",
+      "INHN0019",
+      "CITHN5009",
+      "CITHN5010",
+      "CITHN2004",
+      "CITHN2013"
+    ]
   },
   {
     "first_name": "Michael",
     "last_name": "Stich",
     "username": "michael.stich",
-    "password": "GK4rk*2RIekU",
-    "role": "professor"
+    "password": "W)aMV!Nr2a7u",
+    "role": "professor",
+    "courses": [
+      "MGTHN0131",
+      "MGTHN0158"
+    ]
   },
   {
     "first_name": "Carsten",
     "last_name": "Trinitis",
     "username": "carsten.trinitis",
-    "password": "*^hCPKuIZR6i",
-    "role": "professor"
+    "password": "Yc(ActatM2xv",
+    "role": "professor",
+    "courses": [
+      "INHN0003",
+      "INHN0007",
+      "CITHN10001",
+      "INHN0030",
+      "INHN0030"
+    ]
   },
   {
     "first_name": "Stefan",
     "last_name": "Wagner",
     "username": "stefan.wagner",
-    "password": "St76l4%n3oOA",
-    "role": "professor"
+    "password": "DUjCd!0Dlf3B",
+    "role": "professor",
+    "courses": [
+      "INHN0001",
+      "INHN0002",
+      "INHN0006",
+      "CITHN2001"
+    ]
   },
   {
     "first_name": "David",
     "last_name": "Wuttke",
     "username": "david.wuttke",
-    "password": "VbJme@!516Q!",
-    "role": "professor"
+    "password": "HKD&in#YO^@0",
+    "role": "professor",
+    "courses": [
+      "MGTHN0182"
+    ]
   },
   {
     "first_name": "Jingui",
     "last_name": "Xie",
     "username": "jingui.xie",
-    "password": "GCha)#^HZf!p",
-    "role": "professor"
+    "password": ")iAAsH7h7Onh",
+    "role": "professor",
+    "courses": [
+      "MGTHN0057"
+    ]
   }
 ]

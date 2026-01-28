@@ -41,11 +41,12 @@ def generate_password(length: int = 12) -> str:
 
 def extract_professor_names() -> list[str]:
     """Extract unique professor names from module JSON files."""
-    base_dir = Path(__file__).parent.parent.parent / "utils"
+    # Go up to project root: generate_professor_accounts.py -> utils -> app -> backend -> arip
+    base_dir = Path(__file__).parent.parent.parent.parent / "utils"
     
     prof_names = set()
     
-    for filename in ["/Users/jerrytakou/University/TUM/Semester 2/generative AI course/arip/utils/modules_bsc.json", "/Users/jerrytakou/University/TUM/Semester 2/generative AI course/arip/utils/modules_msc.json"]:
+    for filename in ["modules_bsc.json", "modules_msc.json"]:
         filepath = base_dir / filename
         if not filepath.exists():
             print(f"Warning: {filename} not found at {filepath}")
@@ -60,6 +61,35 @@ def extract_professor_names() -> list[str]:
                 prof_names.add(prof_name.strip())
     
     return sorted(list(prof_names))
+
+
+def extract_professor_module_mapping() -> dict[str, list[str]]:
+    """Extract mapping of professor names to module IDs they are responsible for."""
+    # Go up to project root: generate_professor_accounts.py -> utils -> app -> backend -> arip
+    base_dir = Path(__file__).parent.parent.parent.parent / "utils"
+    
+    prof_to_modules = {}
+    
+    for filename in ["modules_bsc.json", "modules_msc.json"]:
+        filepath = base_dir / filename
+        if not filepath.exists():
+            print(f"Warning: {filename} not found at {filepath}")
+            continue
+            
+        with open(filepath, 'r', encoding='utf-8') as f:
+            modules = json.load(f)
+            
+        for module in modules:
+            prof_name = module.get("responsible_for_module")
+            module_id = module.get("module_id")
+            
+            if prof_name and prof_name.strip() and prof_name != "N/A" and module_id:
+                prof_name = prof_name.strip()
+                if prof_name not in prof_to_modules:
+                    prof_to_modules[prof_name] = []
+                prof_to_modules[prof_name].append(module_id)
+    
+    return prof_to_modules
 
 
 def parse_names_with_llm(names: list[str]) -> list[dict]:
@@ -110,8 +140,14 @@ Example output: {{"professors": [{{"first_name": "Hans", "last_name": "Müller"}
     return result.get("professors", [])
 
 
-def create_professor_accounts(parsed_names: list[dict]) -> list[dict]:
-    """Create professor account data with usernames and passwords."""
+def create_professor_accounts(parsed_names: list[dict], prof_module_mapping: dict[str, list[str]], original_names: dict[str, str]) -> list[dict]:
+    """Create professor account data with usernames, passwords, and assigned courses.
+    
+    Args:
+        parsed_names: List of parsed professor names with first_name and last_name
+        prof_module_mapping: Mapping of original professor names to their module IDs
+        original_names: Mapping of parsed name keys to original professor names
+    """
     accounts = []
     
     for prof in parsed_names:
@@ -124,12 +160,18 @@ def create_professor_accounts(parsed_names: list[dict]) -> list[dict]:
         # Generate password
         password = generate_password(12)
         
+        # Get the original name to look up courses
+        name_key = f"{first_name} {last_name}"
+        original_name = original_names.get(name_key, "")
+        courses = prof_module_mapping.get(original_name, [])
+        
         accounts.append({
             "first_name": first_name,
             "last_name": last_name,
             "username": username,
             "password": password,
-            "role": "professor"
+            "role": "professor",
+            "courses": courses
         })
     
     return accounts
@@ -160,14 +202,29 @@ def main():
         print("No professor names found. Exiting.")
         return
     
-    print("\nStep 2: Parsing names with LLM...")
+    print("\nStep 2: Extracting professor-to-module mappings...")
+    prof_module_mapping = extract_professor_module_mapping()
+    print(f"Found module assignments for {len(prof_module_mapping)} professors")
+    
+    print("\nStep 3: Parsing names with LLM...")
     parsed_names = parse_names_with_llm(names)
     print(f"Parsed {len(parsed_names)} names")
     
-    print("\nStep 3: Creating professor accounts...")
-    accounts = create_professor_accounts(parsed_names)
+    # Create a mapping from parsed names back to original names
+    original_names = {}
+    for original in names:
+        # Find matching parsed name by looking for last name in original
+        for parsed in parsed_names:
+            # Simple heuristic: if last name matches, assume it's the same person
+            if parsed["last_name"] in original:
+                name_key = f"{parsed['first_name']} {parsed['last_name']}"
+                original_names[name_key] = original
+                break
     
-    print("\nStep 4: Saving accounts...")
+    print("\nStep 4: Creating professor accounts...")
+    accounts = create_professor_accounts(parsed_names, prof_module_mapping, original_names)
+    
+    print("\nStep 5: Saving accounts...")
     output_path = save_professor_accounts(accounts)
     
     print("\n✅ Professor account generation complete!")
@@ -176,7 +233,8 @@ def main():
     # Print first few accounts as sample
     print("\nSample accounts (first 3):")
     for acc in accounts[:3]:
-        print(f"  {acc['username']} | {acc['first_name']} {acc['last_name']} | Password: {acc['password']}")
+        courses_str = f" | Courses: {len(acc['courses'])}" if acc.get('courses') else " | Courses: 0"
+        print(f"  {acc['username']} | {acc['first_name']} {acc['last_name']} | Password: {acc['password']}{courses_str}")
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ from app.schemas.ai_dto import (
 )
 from app.services.extraction_service import ExtractionService
 from app.services.ai_service import AIService
-from app.services.rag_service import RAGService
+from app.services.semantic_search_service import SemanticSearchService
 from app.services.exceptions import LLMLimitError
 from app.api.deps import get_extraction_service, get_ai_service
 
@@ -48,18 +48,18 @@ def suggest_modules(
     Suggest matching TUM modules based on extracted text(s).
     
     This endpoint accepts one or more raw text strings from external module documents,
-    extracts the content and learning outcomes using an LLM, and performs a RAG search
-    to find the top 3 matching TUM modules.
+    extracts the content and learning outcomes using an LLM, and performs a semantic search
+    to find the top 3 matching TUM modules. This is what is called Hyde(Hypothetical document embedding)
     """
-    # Get RAGService from app state (initialized at boot)
-    rag_service: RAGService = request.app.state.rag_service
+    # Get SemanticSearchService from app state (initialized at boot)
+    semantic_search_service: SemanticSearchService = request.app.state.semantic_search_service
     
     try:
         # 1. Extract content/outcomes from raw texts (1 LLM call)
         extracted = ai_service.extract_content_and_outcomes(payload.raw_texts)
         
-        # 2. RAG search for matching TUM modules (embeddings only, no LLM)
-        suggestions = rag_service.find_matching_modules(
+        # 2. Semantic search for matching TUM modules (embeddings only, no LLM)
+        suggestions = semantic_search_service.find_matching_modules(
             content=extracted.content or "",
             outcomes=extracted.intended_learning_outcomes or "",
             top_k=3

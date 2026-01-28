@@ -51,7 +51,8 @@ def login(payload: Login, session: Session = Depends(get_db)) -> LoginResponse:
             last_name=user.last_name,
             email=user.email,
             role=user.role,
-            matriculation_number=user.matriculation_number
+            matriculation_number=user.matriculation_number,
+            modules_responsible_for=user.modules_responsible_for
         )
     )
 

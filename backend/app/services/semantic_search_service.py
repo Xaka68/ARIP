@@ -20,7 +20,7 @@ from app.services.ai_service import AIService
 logger = logging.getLogger(__name__)
 
 
-class RAGService:
+class SemanticSearchService:
     """Service for finding matching TUM modules using vector similarity search."""
 
     def __init__(self, db_session: Session):

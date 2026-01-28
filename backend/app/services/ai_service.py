@@ -198,7 +198,7 @@ class AIService:
     def extract_content_and_outcomes(self, raw_texts: list[str]) -> ContentAndOutcomes:
         """Extract content and learning outcomes from one or more module descriptions.
         
-        This is a lightweight LLM call specifically for RAG query preparation.
+        This is a lightweight LLM call specifically for semantic search query preparation(hyde).
         If modules are in non-English languages, they are translated first.
         
         Args:
