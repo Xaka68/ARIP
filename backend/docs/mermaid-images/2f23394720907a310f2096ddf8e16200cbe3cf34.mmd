@@ -1,0 +1,58 @@
+graph TB
+    subgraph Frontend["Frontend Application (React)"]
+        Student[Student View]
+        Professor[Professor View]
+        Admin[Admin View]
+    end
+
+    subgraph API["FastAPI Backend"]
+        Router[API Router]
+        Auth[Auth Routes]
+        Modules[Module Routes]
+        Submissions[Submission Routes]
+        AICompare[AI Compare Routes]
+        Extraction[Extraction Routes]
+        Translation[Translation Routes]
+    end
+
+    subgraph Services["Business Logic Layer"]
+        AIService[AI Service]
+        SemanticSearch[Semantic Search Service]
+        ExtractionSvc[Extraction Service]
+        SubmissionSvc[Submission Service]
+        AuthSvc[Auth Service]
+        ModuleSvc[Module Service]
+    end
+
+    subgraph External["External Services"]
+        Gemini[Google Gemini LLM]
+        OpenAI[OpenAI Embeddings API]
+    end
+
+    subgraph VectorStore["In-Memory Vector Store"]
+        VectorDB[(InMemoryVectorStore)]
+    end
+
+    subgraph Database["PostgreSQL Database"]
+        Users[(Users)]
+        Applications[(Applications)]
+        TumModules[(TUM Modules)]
+        ExternalMods[(External Modules)]
+        Recognitions[(Recognition Mappings)]
+    end
+
+    Frontend --> Router
+    Router --> Auth & Modules & Submissions & AICompare & Extraction & Translation
+    
+    Auth --> AuthSvc --> Users
+    Modules --> ModuleSvc --> TumModules
+    Submissions --> SubmissionSvc --> Applications & Recognitions
+    AICompare --> AIService --> Gemini
+    Extraction --> ExtractionSvc --> AIService
+    Extraction --> SemanticSearch
+    Translation --> AIService
+    
+    SemanticSearch --> AIService
+    SemanticSearch --> OpenAI
+    SemanticSearch --> VectorDB
+    VectorDB -.-> TumModules

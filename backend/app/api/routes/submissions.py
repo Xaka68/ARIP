@@ -2,7 +2,7 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.deps import get_submission_service, require_role
+from app.api.deps import get_submission_service, require_role, get_current_user_optional
 from app.api.schemas.submission_dto import RecognitionUpdate, SubmissionCreate, SubmissionRead
 from app.api.serializers.submissions import serialize_submission
 from app.services.application_submission_service import SubmissionService
@@ -45,7 +45,7 @@ def create_submission(
 ) -> SubmissionRead:
     """
     Create a new student submission for course recognition.
-    No authentication required (allows guest submissions).
+    Allows guest submissions, but links to student account if logged in.
     """
     record = service.create_submission(payload)
     return serialize_submission(record)

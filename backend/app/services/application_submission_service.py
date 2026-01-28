@@ -56,6 +56,8 @@ class SubmissionService:
         - Linkages between external modules and recognition requests
         - Initial message threads, if provided
         
+        Args:
+            payload: Submission data from the frontend
         Performs a single transaction commit at the end to ensure data integrity.
         """
         grading_system_payload = self._attach_translation(
@@ -65,6 +67,8 @@ class SubmissionService:
             payload.creditSystem, payload.creditSystemTranslation
         )
 
+        student_id = payload.personalInfo.matriculationNo
+
         application_payload = ApplicationCreate(
             personal_info=payload.personalInfo.model_dump(),
             grade_transcript=payload.gradeTranscript.model_dump()
@@ -73,6 +77,7 @@ class SubmissionService:
             grading_system=grading_system_payload,
             credit_system=credit_system_payload,
             additional_notes=payload.additionalNotes,
+            student_id=student_id,  # always link to student account
         )
         application = self.repo.create(self.db, application_payload, commit=False)
 
