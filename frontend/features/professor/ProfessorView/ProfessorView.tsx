@@ -35,7 +35,8 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
   // TODO: Remove name-based matching once professor IDs are wired end-to-end.
   const normalizeKey = (value?: string | null) =>
     value?.trim().toLowerCase() || "";
-  const professorKey = normalizeKey(authUser.emailOrMatriculation);
+  // Use authUser.id for matching - this is the username for professors (e.g., "max.mustermann")
+  const professorKey = normalizeKey(authUser.id);
 
   useEffect(() => {
     (async () => {
@@ -129,8 +130,8 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
         status,
         finalized: false,
         professorSubmission: {
-          professorName: authUser.emailOrMatriculation,
-          professorId: authUser.emailOrMatriculation,
+          professorName: `${authUser.first_name} ${authUser.last_name}`,
+          professorId: authUser.id,
           notes: text,
           submittedAt: new Date().toISOString(),
         },

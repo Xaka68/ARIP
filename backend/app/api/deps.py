@@ -105,3 +105,20 @@ def require_role(*roles: str):
         return user
 
     return _require_role
+
+
+def get_professor_map(db: Session = Depends(get_db_session)) -> dict[str, str]:
+    """
+    Build a mapping of module_id -> professor_user_id.
+    
+    Queries all professors and builds a lookup dict from their
+    assigned modules to their user IDs.
+    """
+    mapping: dict[str, str] = {}
+    professors = db.query(User).filter(User.role == "professor").all()
+    for prof in professors:
+        if prof.modules_responsible_for:
+            for module_id in prof.modules_responsible_for:
+                mapping[module_id] = prof.id
+    return mapping
+
