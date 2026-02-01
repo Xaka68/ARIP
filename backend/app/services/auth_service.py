@@ -52,6 +52,20 @@ class AuthService:
         return self._users.create_user(session, payload)
     
     def register_student(self, session: Session, payload: UserCreate) -> User:
-        """Create a student account with matriculation number."""
+        """Create a student account with matriculation number and link existing applications."""
         
-        return self._users.create_student(session, payload)
+        user = self._users.create_student(session, payload)
+        
+        # Link any existing applications submitted before registration
+        from app.db.models import Application
+        existing_applications = session.query(Application).filter(
+            Application.matriculation_number == user.matriculation_number,
+            Application.student_id.is_(None)  # Only link unlinked applications
+        ).all()
+        
+        if existing_applications:
+            for app in existing_applications:
+                app.student_id = user.id
+            session.commit()
+        
+        return user

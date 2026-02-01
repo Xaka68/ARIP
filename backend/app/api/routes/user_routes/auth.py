@@ -93,6 +93,7 @@ def register_student(payload: UserCreate, session: Session = Depends(get_db)) ->
                 detail="Email already registered",
             )
     
+    
     # Create student user
     service = AuthService(repo)
     user = service.register_student(session, payload)

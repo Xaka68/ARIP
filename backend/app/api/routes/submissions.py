@@ -47,6 +47,7 @@ def get_my_submissions(
 @router.post("", response_model=SubmissionRead, status_code=status.HTTP_201_CREATED)
 def create_submission(
     payload: SubmissionCreate,
+    current_user: User | None = Depends(get_current_user_optional),
     service: SubmissionService = Depends(get_submission_service),
     prof_map: dict[str, str] = Depends(get_professor_map),
 ) -> SubmissionRead:
@@ -54,7 +55,9 @@ def create_submission(
     Create a new student submission for course recognition.
     Allows guest submissions, but links to student account if logged in.
     """
-    record = service.create_submission(payload)
+    # Only link to user account if logged in as a student
+    student_id = current_user.id if current_user and current_user.role == "student" else None
+    record = service.create_submission(payload, student_id=student_id)
     return serialize_submission(record, prof_map)
 
 

@@ -60,6 +60,7 @@ class Application(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     student_id: Mapped[str | None] = mapped_column(String(50), ForeignKey("users.id"), nullable=True)
+    matriculation_number: Mapped[str | None] = mapped_column(String(50), nullable=True, index=True)
     personal_info: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
     grade_transcript: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     grading_system: Mapped[dict[str, Any] | None] = mapped_column(JSON)
