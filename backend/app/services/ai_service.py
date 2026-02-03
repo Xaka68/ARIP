@@ -1,6 +1,7 @@
 import json
 from app.core.config import Settings
 from app.schemas.ai_dto import (
+    ContentAndOutcomes,
     CreditSystemTranslation,
     Evaluation,
     GradingSystemTranslation,
@@ -13,8 +14,8 @@ import base64
 from threading import Lock
 
 # Imports for LangChain and Google Gemini
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import PydanticOutputParser
+from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
+from langchain_core.output_parsers import PydanticOutputParser, JsonOutputParser
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.messages import HumanMessage
 from google.api_core.exceptions import ResourceExhausted, TooManyRequests
@@ -204,6 +205,94 @@ class AIService:
             "student_credits": student_metadata["credits"],
             "student_grade": student_metadata["grade"],
         }, parser)
+
+    def extract_content_and_outcomes(self, raw_texts: list[str]) -> ContentAndOutcomes:
+        """Extract content and learning outcomes from one or more module descriptions.
+        
+        This is a lightweight LLM call specifically for semantic search query preparation(hyde).
+        If modules are in non-English languages, they are translated first.
+        
+        Args:
+            raw_texts: List of raw text strings from external module documents
+            
+        Returns:
+            ContentAndOutcomes with synthesized content and learning outcomes
+        """
+        parser = PydanticOutputParser(pydantic_object=ContentAndOutcomes)
+        
+        combined_text = "\n=== NEXT MODULE ===\n".join(raw_texts)
+        
+        template = """You are analyzing academic course descriptions.
+
+IMPORTANT: If any module is in a non-English language, translate it to English first.
+
+Synthesize the COMBINED content and learning outcomes from all modules below into a single unified summary.
+
+Raw Input:
+{combined_text}
+
+{format_instructions}
+
+Respond with the content and intended_learning_outcomes fields filled in.
+The content should be a synthesized summary of the syllabus/topics from all modules.
+The intended_learning_outcomes should be a synthesized summary of all learning objectives.
+"""
+        prompt = ChatPromptTemplate.from_template(template)
+        
+        return self._invoke_chain(prompt, {
+            "combined_text": combined_text,
+            "format_instructions": parser.get_format_instructions(),
+        }, parser)
+
+    def extract_common_topics(self, external_content: str, tum_modules: dict[str, str]) -> dict[str, list[str]]:
+        """Extract similar topics between external content and suggested TUM modules.
+        
+        Args:
+            external_content: The synthesized content of the external module
+            tum_modules: Dictionary mapping TUM module IDs to their content strings
+            
+        Returns:
+            Dictionary mapping module_id to list of similar topics
+        """
+        parser = JsonOutputParser()
+        
+        prompt = PromptTemplate(
+            template="""You are an academic expert. Analyze the following external module content and the provided TUM modules.
+            
+External Module Content:
+{external_content}
+
+TUM Modules:
+{tum_modules_json}
+
+Task:
+For each TUM module, identify 3-5 specific academic topics or concepts that overlap with the external module.
+These should be short, descriptive phrases (1-3 words) highlighting the similarity (e.g., "Deep Learning", "Sorting Algorithms", "Thermodynamics").
+If there are no meaningful similar topics for a module, return an empty list for that module ID.
+
+return ONLY a JSON object where keys are the TUM module IDs and values are lists of topics.
+Example format:
+{{
+  "IN2345": ["Topic 1", "Topic 2"],
+  "CS101": []
+}}
+""",
+            input_variables=["external_content", "tum_modules_json"],
+        )
+        
+        # Convert modules dict to JSON string for the prompt
+        import json
+        tum_modules_json = json.dumps(tum_modules, indent=2)
+        
+        try:
+            chain = prompt | self.llm | parser
+            return chain.invoke({
+                "external_content": external_content,
+                "tum_modules_json": tum_modules_json
+            })
+        except Exception as e:
+            logger.error(f"Error extracting common topics: {e}")
+            return {}
 
     # Compare extracted module data against reference TUM module data
     def compare_module_data(self, extracted_data, reference_data) -> Evaluation:

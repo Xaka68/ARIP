@@ -23,7 +23,8 @@ class ApplicationCreate:
     grading_system: JSONDict | None = None
     credit_system: JSONDict | None = None
     additional_notes: str | None = None
-    student_id: int | None = None
+    student_id: str | None = None  # FK to users table (only for logged-in students)
+    matriculation_number: str | None = None  # Always extracted from personalInfo
 
     def to_dict(self) -> dict[str, Any]:
         return _non_null_dict(self)

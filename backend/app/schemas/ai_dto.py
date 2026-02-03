@@ -115,3 +115,32 @@ class ExternalModulesExtractionResponse(BaseModel):
 class SystemTranslationRequest(BaseModel):
     document_base64: str
     mime_type: str
+
+
+# Semantic Search-Related Schemas
+class ContentAndOutcomes(BaseModel):
+    """Lightweight extraction for semantic search query."""
+    content: Optional[str] = None
+    intended_learning_outcomes: Optional[str] = None
+
+
+class ModuleSuggestion(BaseModel):
+    """Single TUM module suggestion from the hyde semantic search."""
+    module_id: str
+    title: str
+    similarity_score: float
+    brief_description: Optional[str] = None
+    keywords: List[str] = []
+    credits: Optional[float] = None
+    level: Optional[str] = None
+
+
+class SuggestModulesRequest(BaseModel):
+    """Request payload for /extract/suggest endpoint."""
+    raw_texts: List[str]
+
+
+class ModuleSuggestionsResponse(BaseModel):
+    """Response payload with top suggestions."""
+    suggestions: List[ModuleSuggestion]
+

@@ -2,8 +2,10 @@ import {
   CreditSystemTranslation,
   Evaluation,
   GradingSystemTranslation,
+  LoginResponse,
   MessageEntry,
   RecognitionGroup,
+  StudentRegistration,
   StudentSubmission,
   TUMModule,
 } from "../types";
@@ -12,12 +14,38 @@ const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ||
   "http://localhost:8000";
 
+// Token management
+let authToken: string | null = null;
+
+export const setAuthToken = (token: string | null) => {
+  authToken = token;
+  if (token) {
+    localStorage.setItem("auth_token", token);
+  } else {
+    localStorage.removeItem("auth_token");
+  }
+};
+
+export const getAuthToken = (): string | null => {
+  if (!authToken) {
+    authToken = localStorage.getItem("auth_token");
+  }
+  return authToken;
+};
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getAuthToken();
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+    ...(options.headers || {}),
+  };
+
+  if (token) {
+    headers["Authorization"] = `Bearer ${token}`;
+  }
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {}),
-    },
+    headers,
     ...options,
   });
 
@@ -48,7 +76,23 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
+  // Authentication
+  login: (identifier: string, password: string) =>
+    request<LoginResponse>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ identifier, password }),
+    }),
+  registerStudent: (data: StudentRegistration) =>
+    request<LoginResponse>("/api/auth/register/student", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  // Modules
   fetchModules: () => request<TUMModule[]>("/api/modules"),
+
+  // Submissions
+  fetchMySubmissions: () => request<StudentSubmission[]>("/api/submissions/my-submissions"),
   createSubmission: (payload: {
     personalInfo: StudentSubmission["personalInfo"];
     recognitions: RecognitionGroup[];
@@ -63,17 +107,29 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  /** 
+   * Fetch all submissions. 
+   * **Requires admin or professor role**. 
+   * Students should use fetchMySubmissions() instead.
+   */
   fetchSubmissions: () => request<StudentSubmission[]>("/api/submissions"),
+
+  /** 
+   * Update recognition status, evaluation, or add messages.
+   * Admins/professors can update any field.
+   * Students can only add messages to their own submissions.
+   */
   updateRecognition: (
     submissionId: string,
     recognitionId: string,
     payload: Partial<
       Pick<
         RecognitionGroup,
-        "status" 
-        | "finalized" 
-        | "notes" 
-        | "evaluation" 
+        "status"
+        | "finalized"
+        | "notes"
+        | "evaluation"
         | "professorSubmission"
       >
     > & {
@@ -137,5 +193,10 @@ export const api = {
         document_base64: payload.documentBase64,
         mime_type: payload.mimeType,
       }),
+    }),
+  suggestTUMModules: (rawTexts: string[]) =>
+    request<{ suggestions: import("../types").ModuleSuggestion[] }>("/api/extract/suggest", {
+      method: "POST",
+      body: JSON.stringify({ raw_texts: rawTexts }),
     }),
 };
