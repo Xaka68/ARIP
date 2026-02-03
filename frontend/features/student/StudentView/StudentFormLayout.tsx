@@ -1,6 +1,7 @@
 import React from "react";
 import Header from "../../../components/layout/Header";
 import {
+  AuthUser,
   DocumentUpload,
   PersonalInfo,
   RecognitionGroup,
@@ -34,6 +35,8 @@ interface StudentFormLayoutProps {
   processingTotal: number;
   onSubmit: () => void;
   onGoToSubmissions: () => void;
+  authUser: AuthUser | null;
+  isPersonalInfoEditable: boolean;
 }
 
 const StudentFormLayout: React.FC<StudentFormLayoutProps> = ({
@@ -57,6 +60,8 @@ const StudentFormLayout: React.FC<StudentFormLayoutProps> = ({
   processingTotal,
   onSubmit,
   onGoToSubmissions,
+  authUser,
+  isPersonalInfoEditable,
 }) => (
   <div className="container mx-auto p-4 sm:p-6 lg:p-8">
     <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 sm:p-6 lg:p-8">
@@ -83,6 +88,8 @@ const StudentFormLayout: React.FC<StudentFormLayoutProps> = ({
           <PersonalInfoForm
             personalInfo={personalInfo}
             setPersonalInfo={setPersonalInfo}
+            disabled={!isPersonalInfoEditable}
+            authUser={authUser}
           />
           <CourseRecognitionForm
             recognitions={recognitions}

@@ -1,0 +1,15 @@
+graph LR
+    subgraph Docker["Docker Compose"]
+        Backend[Backend Container<br/>FastAPI + Uvicorn]
+        DB[PostgreSQL Container]
+    end
+    
+    subgraph Cloud["Cloud Services"]
+        Gemini[Google Gemini API]
+        OpenAI[OpenAI API]
+    end
+    
+    Client[Web Browser] --> Backend
+    Backend --> DB
+    Backend --> Gemini
+    Backend --> OpenAI

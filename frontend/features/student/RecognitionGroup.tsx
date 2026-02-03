@@ -1,11 +1,13 @@
 import React, { useState, useRef, useEffect } from "react";
-import { RecognitionGroup, Course, TUMModule } from "../../types";
+import { RecognitionGroup, Course, TUMModule, ModuleSuggestion } from "../../types";
 import {
   PlusCircleIcon,
   TrashIcon,
   UploadIcon,
   CheckCircleIcon,
   ChevronDownIcon,
+  SparklesIcon,
+  QuestionMarkCircleIcon,
 } from "../../components/common/Icons";
 import { api } from "../../services/api";
 import { fileToBase64 } from "../../utils/fileUtils";
@@ -35,6 +37,71 @@ const LoadingSpinner: React.FC = () => (
   </div>
 );
 
+// Simulated Progress Bar - fills over ~20 seconds
+const ProgressBar: React.FC<{ isActive: boolean }> = ({ isActive }) => {
+  const [progress, setProgress] = React.useState(0);
+
+  React.useEffect(() => {
+    if (!isActive) {
+      setProgress(0);
+      return;
+    }
+
+    // Reset progress when starting
+    setProgress(0);
+
+    // Simulate progress: fast at first, then slow down
+    const interval = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 95) return prev; // Cap at 95% until done
+        // Logarithmic-ish progression: fast early, slow later
+        const increment = Math.max(0.5, (100 - prev) / 25);
+        return Math.min(95, prev + increment);
+      });
+    }, 200);
+
+    return () => clearInterval(interval);
+  }, [isActive]);
+
+  if (!isActive) return null;
+
+  return (
+    <div className="w-full mt-3">
+      <div className="flex justify-between text-xs text-purple-600 dark:text-purple-400 mb-1">
+        <span>Finding similar modules...</span>
+        <span>{Math.round(progress)}%</span>
+      </div>
+      <div className="h-2 bg-purple-100 dark:bg-purple-900/30 rounded-full overflow-hidden">
+        <div
+          className="h-full bg-gradient-to-r from-purple-500 to-purple-600 rounded-full transition-all duration-200 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 text-center">
+        This may take 15-20 seconds
+      </p>
+    </div>
+  );
+};
+
+// Skeleton Card for suggestions while loading
+const SkeletonCard: React.FC = () => (
+  <div className="p-3 border border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-900/10 rounded-lg animate-pulse">
+    <div className="flex justify-between items-start">
+      <div className="w-full">
+        <div className="h-4 bg-purple-200 dark:bg-purple-800 rounded w-3/4 mb-2"></div>
+        <div className="h-3 bg-purple-100 dark:bg-purple-900 rounded w-1/2 mb-2"></div>
+        <div className="flex gap-1 mt-2">
+          <div className="h-4 bg-purple-100 dark:bg-purple-900 rounded-full w-16"></div>
+          <div className="h-4 bg-purple-100 dark:bg-purple-900 rounded-full w-20"></div>
+          <div className="h-4 bg-purple-100 dark:bg-purple-900 rounded-full w-14"></div>
+        </div>
+        <div className="h-3 bg-purple-100 dark:bg-purple-900 rounded w-24 mt-2"></div>
+      </div>
+    </div>
+  </div>
+);
+
 const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
   group,
   updateGroup,
@@ -45,6 +112,10 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
   const [uploadingCourses, setUploadingCourses] = useState<
     Record<string, boolean>
   >({});
+
+  // AI Suggestions State
+  const [suggestions, setSuggestions] = useState<ModuleSuggestion[]>([]);
+  const [isSuggesting, setIsSuggesting] = useState(false);
 
   // Searchable Dropdown State
   const [searchTerm, setSearchTerm] = useState("");
@@ -86,7 +157,38 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
     });
     setShowDropdown(false);
     setSearchTerm("");
+    // Clear suggestions when a module is selected? 
+    // Or keep them? User said "make the appeared ranking of suggestion adjust accordingly".
+    // I will keep them but maybe hide them if a course is selected, or keep them visible to allow switching.
+    // For now, I'll clear them to clean up the UI, as the user has made a choice.
+    // Actually, let's keep them if the user wants to switch.
+    // But the user interface requirement implied the button is under the scroll.
   };
+
+  const selectSuggestion = (suggestion: ModuleSuggestion) => {
+    // Find the TUM module from the full list to ensure we have all data (like professorId if needed)
+    // or just use the suggestion data if it maps well.
+    // The suggestion has ID, Title, Credits.
+    // We need to match it to a known TUMModule to get all details, or trust the suggestion.
+    // Using the full list is safer to ensure consistency.
+    const foundModule = tumModules.find(m => m.moduleNo === suggestion.module_id || m.id === suggestion.module_id);
+
+    if (foundModule) {
+      selectTumModule(foundModule);
+    } else {
+      // Fallback if not found in pre-loaded list (shouldn't happen if list is complete)
+      updateGroup({
+        ...group,
+        tumCourse: {
+          id: suggestion.module_id, // Assuming suggestion module_id maps to ID or No
+          moduleNo: suggestion.module_id,
+          title: suggestion.title,
+          credits: suggestion.credits?.toString() || "",
+        },
+      });
+    }
+  };
+
 
   const clearTumModule = () => {
     updateGroup({
@@ -146,16 +248,16 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
       const text = response.raw_text_external_module;
 
       const updatedCourses = group.oldCourses.map((c) =>
-              c.id === courseId
+        c.id === courseId
           ? {
-              ...c,
-              documentText: text,
-              documentUpload: {
-                fileName: file.name,
-                fileBase64: base64,
-                mimeType: file.type,
-              },
-            }
+            ...c,
+            documentText: text,
+            documentUpload: {
+              fileName: file.name,
+              fileBase64: base64,
+              mimeType: file.type,
+            },
+          }
           : c
       );
       updateGroup({ ...group, oldCourses: updatedCourses });
@@ -168,6 +270,28 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
       alert(message);
     } finally {
       setUploadingCourses((prev) => ({ ...prev, [courseId]: false }));
+    }
+  };
+
+  const handleGetSuggestions = async () => {
+    const texts = group.oldCourses
+      .map(c => c.documentText)
+      .filter((t): t is string => !!t && t.length > 0);
+
+    if (texts.length === 0) {
+      alert("Please upload module descriptions for your previous courses first to get AI suggestions.");
+      return;
+    }
+
+    setIsSuggesting(true);
+    try {
+      const response = await api.suggestTUMModules(texts);
+      setSuggestions(response.suggestions);
+    } catch (error) {
+      console.error("Failed to get suggestions:", error);
+      alert("Could not fetch AI suggestions. Please try again.");
+    } finally {
+      setIsSuggesting(false);
     }
   };
 
@@ -343,6 +467,80 @@ const RecognitionGroupComponent: React.FC<RecognitionGroupProps> = ({
                   )}
                 </div>
               )}
+              {/* AI Suggest Section */}
+              <div className="mt-4">
+                <button
+                  onClick={handleGetSuggestions}
+                  disabled={isSuggesting}
+                  className="flex items-center gap-2 text-sm text-purple-600 bg-purple-50 hover:bg-purple-100 dark:bg-purple-900/30 dark:text-purple-300 dark:hover:bg-purple-900/50 px-4 py-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSuggesting ? (
+                    <LoadingSpinner />
+                  ) : (
+                    <SparklesIcon className="w-4 h-4" />
+                  )}
+                  <span>{isSuggesting ? "Finding matches..." : "Get AI Suggestions"}</span>
+                </button>
+
+                {/* Progress bar and skeleton cards while loading */}
+                {isSuggesting && (
+                  <div className="mt-3 space-y-2">
+                    <ProgressBar isActive={isSuggesting} />
+                    <div className="mt-4 space-y-2">
+                      <SkeletonCard />
+                      <SkeletonCard />
+                      <SkeletonCard />
+                    </div>
+                  </div>
+                )}
+
+                {suggestions.length > 0 && !isSuggesting && (
+                  <div className="mt-3 space-y-2">
+                    <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 mb-1">
+                      <span>Suggested Modules</span>
+                      <div className="group relative">
+                        <QuestionMarkCircleIcon className="w-3.5 h-3.5 cursor-help" />
+                        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 p-2 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity w-64 text-center pointer-events-none z-10">
+                          These suggestions, based on document similarity, are intended to help you but you make the final choice.
+                        </div>
+                      </div>
+                    </div>
+                    {suggestions.map((suggestion) => (
+                      <div
+                        key={suggestion.module_id}
+                        onClick={() => selectSuggestion(suggestion)}
+                        className="p-3 border border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-900/10 rounded-lg hover:border-purple-400 dark:hover:border-purple-600 cursor-pointer transition-all"
+                      >
+                        <div className="flex justify-between items-start">
+                          <div>
+                            <div className="font-medium text-purple-900 dark:text-purple-100 text-sm">
+                              {suggestion.title} <span className="text-purple-500">({suggestion.module_id})</span>
+                            </div>
+                            {suggestion.level && (
+                              <div className="text-xs text-purple-700 dark:text-purple-300 mt-0.5">
+                                {suggestion.level}
+                              </div>
+                            )}
+                            {suggestion.keywords && suggestion.keywords.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1 mt-1.5">
+                                <span className="text-xs text-purple-800 dark:text-purple-300 mr-1">Similar topics :</span>
+                                {suggestion.keywords.map((kw, i) => (
+                                  <span key={i} className="text-[10px] px-1.5 py-0.5 bg-purple-100 dark:bg-purple-800 text-purple-700 dark:text-purple-300 rounded-full border border-purple-200 dark:border-purple-700">
+                                    {kw}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            <div className="text-xs text-purple-600 dark:text-purple-400 mt-1">
+                              {suggestion.credits} Credits
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           ) : (
             <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg flex items-center justify-between group hover:border-blue-300 dark:hover:border-blue-700 transition-all">

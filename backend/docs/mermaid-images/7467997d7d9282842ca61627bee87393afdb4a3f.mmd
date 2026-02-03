@@ -1,0 +1,32 @@
+sequenceDiagram
+    participant User as Student
+    participant API as API Layer
+    participant SS as SemanticSearchService
+    participant AI as AIService
+    participant LLM as Google Gemini
+    participant Embed as OpenAI Embeddings
+    participant VS as InMemoryVectorStore
+
+    User->>API: Upload external module PDF
+    API->>SS: find_matching_modules(texts)
+    
+    Note over SS,LLM: HyDE Step 1: Generate Hypothetical Document
+    SS->>AI: extract_content_and_outcomes(raw_texts)
+    AI->>LLM: Synthesize ideal academic content
+    LLM-->>AI: Synthesized content + learning outcomes
+    AI-->>SS: ContentAndOutcomes (hypothetical doc)
+    
+    Note over SS,VS: HyDE Step 2: Embed & Search
+    SS->>Embed: Create embedding of hypothetical doc
+    Embed-->>SS: Query embedding vector
+    SS->>VS: similarity_search_with_score(query, k=3)
+    VS-->>SS: Top-K similar TUM modules
+    
+    Note over SS,LLM: HyDE Step 3: Enhance Results
+    SS->>AI: extract_common_topics(query, tum_modules)
+    AI->>LLM: Identify overlapping academic topics
+    LLM-->>AI: Topic mappings per module
+    AI-->>SS: Common topics for each suggestion
+    
+    SS-->>API: ModuleSuggestion[] with topics
+    API-->>User: Display ranked suggestions

@@ -84,7 +84,7 @@ def _serialize_external_module(module: ExternalModule) -> Course:
     )
 
 
-def _serialize_tum_course(module: TumModule | None) -> Course:
+def _serialize_tum_course(module: TumModule | None, professor_id: str | None = None) -> Course:
     title = ""
     credits = ""
     professor_name = None
@@ -101,10 +101,11 @@ def _serialize_tum_course(module: TumModule | None) -> Course:
         title=title,
         credits=credits,
         professorName=professor_name,
+        professorId=professor_id,
     )
 
 
-def _serialize_recognition(mapping: RecognitionMapping) -> RecognitionGroup:
+def _serialize_recognition(mapping: RecognitionMapping, professor_id_map: dict[str, str] | None = None) -> RecognitionGroup:
     evaluation = None
     if mapping.evaluation:
         evaluation = (
@@ -125,10 +126,15 @@ def _serialize_recognition(mapping: RecognitionMapping) -> RecognitionGroup:
         if course_mapping.external_module is not None
     ]
 
+    # Get professor ID from mapping if available
+    prof_id = None
+    if professor_id_map and mapping.tum_module_id:
+        prof_id = professor_id_map.get(mapping.tum_module_id)
+
     return RecognitionGroup(
         id=str(mapping.id),
         oldCourses=old_courses,
-        tumCourse=_serialize_tum_course(mapping.tum_module),
+        tumCourse=_serialize_tum_course(mapping.tum_module, professor_id=prof_id),
         evaluation=evaluation,
         status=mapping.status,
         finalized=mapping.finalized,
@@ -138,10 +144,10 @@ def _serialize_recognition(mapping: RecognitionMapping) -> RecognitionGroup:
     )
 
 
-def serialize_submission(submission: Application) -> SubmissionRead:
+def serialize_submission(submission: Application, professor_id_map: dict[str, str] | None = None) -> SubmissionRead:
     personal_info = PersonalInfo(**submission.personal_info)
     recognitions = [
-        _serialize_recognition(mapping)
+        _serialize_recognition(mapping, professor_id_map)
         for mapping in sorted(submission.recognition_mappings, key=lambda item: item.id)
     ]
 
