@@ -80,23 +80,18 @@ const StudentSubmissions: React.FC<StudentSubmissionsProps> = ({
     (async () => {
       try {
         setLoading(true);
+        // Use fetchMySubmissions for authenticated students
+        const all = await api.fetchMySubmissions();
+        setSubs(all);
         setError(null);
-        const all = await api.fetchSubmissions();
-        const identifier = authUser.emailOrMatriculation.toLowerCase();
-        const filtered = all.filter(
-          (s) =>
-            s.personalInfo.email?.toLowerCase() === identifier ||
-            s.personalInfo.matriculationNo?.toLowerCase() === identifier
-        );
-        setSubs(filtered);
       } catch (err) {
-        console.error(err);
-        setError("Unable to load your submissions.");
+        console.error("Failed to fetch submissions", err);
+        setError("Could not load submissions.");
       } finally {
         setLoading(false);
       }
     })();
-  }, [authUser]);
+  }, [authUser, onRequireLogin]);
 
   const submitResponse = async (
     submissionId: string,
@@ -226,9 +221,8 @@ const StudentSubmissions: React.FC<StudentSubmissionsProps> = ({
                 </p>
               </div>
               <ChevronDownIcon
-                className={`w-5 h-5 text-gray-500 transition-transform ${
-                  activeId === sub.id ? "rotate-180" : ""
-                }`}
+                className={`w-5 h-5 text-gray-500 transition-transform ${activeId === sub.id ? "rotate-180" : ""
+                  }`}
               />
             </button>
             {activeId === sub.id && (
@@ -239,160 +233,160 @@ const StudentSubmissions: React.FC<StudentSubmissionsProps> = ({
                   </h4>
                   <div className="space-y-3">
                     {sub.recognitions.map((rec) => (
-                        <div
-                          key={rec.id}
-                          className="p-3 bg-gray-50 dark:bg-gray-900/40 rounded border border-gray-200 dark:border-gray-700"
-                        >
-                          <div className="flex justify-between items-center">
-                            <div>
-                              <div className="font-semibold text-gray-800 dark:text-gray-100">
-                                {rec.tumCourse.title}
-                              </div>
-                              <div className="text-xs text-gray-500 dark:text-gray-400">
-                                {rec.tumCourse.moduleNo} •{" "}
-                                {rec.tumCourse.credits} ECTS
-                              </div>
+                      <div
+                        key={rec.id}
+                        className="p-3 bg-gray-50 dark:bg-gray-900/40 rounded border border-gray-200 dark:border-gray-700"
+                      >
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <div className="font-semibold text-gray-800 dark:text-gray-100">
+                              {rec.tumCourse.title}
                             </div>
-                            <div className="w-50">
-                              <StatusStepper
-                                status={rec.status}
-                                finalized={rec.finalized}
-                                variant="student"
-                                bare
-                              />
+                            <div className="text-xs text-gray-500 dark:text-gray-400">
+                              {rec.tumCourse.moduleNo} •{" "}
+                              {rec.tumCourse.credits} ECTS
                             </div>
                           </div>
-                          <div className="mt-2 text-sm text-gray-700 dark:text-gray-300">
-                            <strong>Previous courses:</strong>{" "}
-                            {rec.oldCourses.map((o) => o.title).join(", ")}
+                          <div className="w-50">
+                            <StatusStepper
+                              status={rec.status}
+                              finalized={rec.finalized}
+                              variant="student"
+                              bare
+                            />
                           </div>
-                          <div className="mt-1 text-sm text-gray-700 dark:text-gray-300">
-                            <strong>Your notes:</strong>{" "}
-                            {rec.oldCourses
-                              .map((o) => o.studentNotes)
-                              .filter(Boolean)
-                              .join(" • ") || "—"}
-                          </div>
-                          <div className="mt-3">
-                            <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                              Message history
+                        </div>
+                        <div className="mt-2 text-sm text-gray-700 dark:text-gray-300">
+                          <strong>Previous courses:</strong>{" "}
+                          {rec.oldCourses.map((o) => o.title).join(", ")}
+                        </div>
+                        <div className="mt-1 text-sm text-gray-700 dark:text-gray-300">
+                          <strong>Your notes:</strong>{" "}
+                          {rec.oldCourses
+                            .map((o) => o.studentNotes)
+                            .filter(Boolean)
+                            .join(" • ") || "—"}
+                        </div>
+                        <div className="mt-3">
+                          <p className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                            Message history
+                          </p>
+                          {rec.messages.length === 0 ? (
+                            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                              No messages yet.
                             </p>
-                            {rec.messages.length === 0 ? (
-                              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                No messages yet.
-                              </p>
-                            ) : (
-                              <div className="mt-2 max-h-48 overflow-y-auto pr-1 space-y-2 text-xs text-gray-700 dark:text-gray-300">
-                                {rec.messages.map((message, idx) => (
-                                  <div
-                                    key={`${rec.id}-message-${idx}`}
-                                    className="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded"
-                                  >
-                                    <div className="font-semibold text-gray-700 dark:text-gray-200">
-                                      [{formatMessageTimestamp(message.createdAt)}]{" "}
-                                      {formatSenderLabel(message.sender)}:
-                                    </div>
-                                    <div className="mt-1 whitespace-pre-wrap">
-                                      {message.text || "-"}
-                                    </div>
-                                    {message.attachments &&
-                                      message.attachments.length > 0 && (
-                                        <div className="mt-2 flex flex-wrap gap-2">
-                                          {message.attachments.map(
-                                            (doc, docIndex) => (
-                                              <a
-                                                key={`${doc.fileName}-${docIndex}`}
-                                                href={`data:application/pdf;base64,${doc.fileBase64}`}
-                                                download={
-                                                  doc.fileName ||
-                                                  `attachment-${docIndex + 1}.pdf`
-                                                }
-                                                className="text-xs text-blue-600 dark:text-blue-300 underline"
-                                              >
-                                                {doc.fileName ||
-                                                  `Document ${docIndex + 1}`}
-                                              </a>
-                                            )
-                                          )}
-                                        </div>
-                                      )}
+                          ) : (
+                            <div className="mt-2 max-h-48 overflow-y-auto pr-1 space-y-2 text-xs text-gray-700 dark:text-gray-300">
+                              {rec.messages.map((message, idx) => (
+                                <div
+                                  key={`${rec.id}-message-${idx}`}
+                                  className="p-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded"
+                                >
+                                  <div className="font-semibold text-gray-700 dark:text-gray-200">
+                                    [{formatMessageTimestamp(message.createdAt)}]{" "}
+                                    {formatSenderLabel(message.sender)}:
                                   </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                          {rec.status === SubmissionStatus.NEEDS_INFO && (
-                            <div className="mt-3 space-y-2">
-                              <label className="block text-sm font-semibold text-gray-800 dark:text-gray-100">
-                                Your Response:
-                              </label>
-                              <textarea
-                                value={responseText[`${sub.id}-${rec.id}`] || ""}
-                                onChange={(e) =>
-                                  setResponseText((prev) => ({
-                                    ...prev,
-                                    [`${sub.id}-${rec.id}`]: e.target.value,
-                                  }))
-                                }
-                                className="w-full p-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md text-sm resize-y min-h-[80px]"
-                                placeholder="Provide more information..."
-                              />
-                              <div className="flex flex-col gap-2">
-                                <div className="flex items-center gap-3">
-                                  <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-white bg-blue-600 rounded-md cursor-pointer hover:bg-blue-700">
-                                    Upload PDF(s)
-                                    <input
-                                      type="file"
-                                      accept="application/pdf"
-                                      multiple
-                                      className="hidden"
-                                      onChange={(e) => {
-                                        const files = e.target.files
-                                          ? (Array.from(e.target.files) as File[])
-                                          : [];
-                                        if (files.length)
-                                          handleSelectDocs(
-                                            sub.id,
-                                            rec.id,
-                                            files
-                                          );
-                                        e.target.value = "";
-                                      }}
-                                    />
-                                  </label>
-                                  <button
-                                    onClick={() => submitResponse(sub.id, rec.id)}
-                                    disabled={uploading[`${sub.id}-${rec.id}`]}
-                                    className="px-3 py-2 text-xs font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400"
-                                  >
-                                    {uploading[`${sub.id}-${rec.id}`]
-                                      ? "Sending..."
-                                      : "Send response"}
-                                  </button>
+                                  <div className="mt-1 whitespace-pre-wrap">
+                                    {message.text || "-"}
+                                  </div>
+                                  {message.attachments &&
+                                    message.attachments.length > 0 && (
+                                      <div className="mt-2 flex flex-wrap gap-2">
+                                        {message.attachments.map(
+                                          (doc, docIndex) => (
+                                            <a
+                                              key={`${doc.fileName}-${docIndex}`}
+                                              href={`data:application/pdf;base64,${doc.fileBase64}`}
+                                              download={
+                                                doc.fileName ||
+                                                `attachment-${docIndex + 1}.pdf`
+                                              }
+                                              className="text-xs text-blue-600 dark:text-blue-300 underline"
+                                            >
+                                              {doc.fileName ||
+                                                `Document ${docIndex + 1}`}
+                                            </a>
+                                          )
+                                        )}
+                                      </div>
+                                    )}
                                 </div>
-                                {pendingDocs[`${sub.id}-${rec.id}`] &&
-                                  pendingDocs[`${sub.id}-${rec.id}`].length >
-                                    0 && (
-                                    <div className="flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
-                                      <strong className="mr-2">
-                                        To upload:
-                                      </strong>
-                                      {pendingDocs[`${sub.id}-${rec.id}`].map(
-                                        (doc, idx) => (
-                                          <span
-                                            key={`${doc.fileName}-${idx}`}
-                                            className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded"
-                                          >
-                                            {doc.fileName}
-                                          </span>
-                                        )
-                                      )}
-                                    </div>
-                                  )}
-                              </div>
+                              ))}
                             </div>
                           )}
                         </div>
+                        {rec.status === SubmissionStatus.NEEDS_INFO && (
+                          <div className="mt-3 space-y-2">
+                            <label className="block text-sm font-semibold text-gray-800 dark:text-gray-100">
+                              Your Response:
+                            </label>
+                            <textarea
+                              value={responseText[`${sub.id}-${rec.id}`] || ""}
+                              onChange={(e) =>
+                                setResponseText((prev) => ({
+                                  ...prev,
+                                  [`${sub.id}-${rec.id}`]: e.target.value,
+                                }))
+                              }
+                              className="w-full p-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md text-sm resize-y min-h-[80px]"
+                              placeholder="Provide more information..."
+                            />
+                            <div className="flex flex-col gap-2">
+                              <div className="flex items-center gap-3">
+                                <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-white bg-blue-600 rounded-md cursor-pointer hover:bg-blue-700">
+                                  Upload PDF(s)
+                                  <input
+                                    type="file"
+                                    accept="application/pdf"
+                                    multiple
+                                    className="hidden"
+                                    onChange={(e) => {
+                                      const files = e.target.files
+                                        ? (Array.from(e.target.files) as File[])
+                                        : [];
+                                      if (files.length)
+                                        handleSelectDocs(
+                                          sub.id,
+                                          rec.id,
+                                          files
+                                        );
+                                      e.target.value = "";
+                                    }}
+                                  />
+                                </label>
+                                <button
+                                  onClick={() => submitResponse(sub.id, rec.id)}
+                                  disabled={uploading[`${sub.id}-${rec.id}`]}
+                                  className="px-3 py-2 text-xs font-medium text-white bg-green-600 rounded-md hover:bg-green-700 disabled:bg-gray-400"
+                                >
+                                  {uploading[`${sub.id}-${rec.id}`]
+                                    ? "Sending..."
+                                    : "Send response"}
+                                </button>
+                              </div>
+                              {pendingDocs[`${sub.id}-${rec.id}`] &&
+                                pendingDocs[`${sub.id}-${rec.id}`].length >
+                                0 && (
+                                  <div className="flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
+                                    <strong className="mr-2">
+                                      To upload:
+                                    </strong>
+                                    {pendingDocs[`${sub.id}-${rec.id}`].map(
+                                      (doc, idx) => (
+                                        <span
+                                          key={`${doc.fileName}-${idx}`}
+                                          className="px-2 py-1 bg-gray-100 dark:bg-gray-800 rounded"
+                                        >
+                                          {doc.fileName}
+                                        </span>
+                                      )
+                                    )}
+                                  </div>
+                                )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     ))}
                   </div>
                 </div>

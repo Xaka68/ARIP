@@ -1,0 +1,106 @@
+erDiagram
+    User ||--o{ Application : submits
+    Application ||--o{ ExternalModule : contains
+    Application ||--o{ RecognitionMapping : has
+    Application ||--|| ApplicationDocument : stores
+    RecognitionMapping ||--o{ CourseMapping : groups
+    RecognitionMapping ||--o{ RecognitionMappingMessage : has
+    RecognitionMapping }o--|| TumModule : targets
+    ExternalModule ||--o{ CourseMapping : mapped_via
+
+
+    User {
+        string id PK
+        string first_name
+        string last_name
+        string email
+        string password_hash
+        string role
+        string matriculation_number
+        json modules_responsible_for
+        boolean is_active
+        datetime created_at
+    }
+
+
+    Application {
+        int id PK
+        string student_id FK
+        json personal_info
+        json grade_transcript
+        json grading_system
+        json credit_system
+        text additional_notes
+        datetime created_at
+        datetime updated_at
+    }
+
+
+    ApplicationDocument {
+        int application_id PK
+        int application_id FK
+        text grade_transcript_data
+        text grading_system_data
+        text credit_system_data
+    }
+
+
+    TumModule {
+        string module_id PK
+        string title_en
+        string title_de
+        decimal credits
+        string level
+        int total_hours
+        string module_area
+        string professor_name
+        text content
+        text intended_learning_outcomes
+        text prerequisites
+        text courses
+    }
+
+
+    ExternalModule {
+        int id PK
+        int application_id FK
+        string module_code
+        string module_name
+        string credits
+        string grade
+        text extracted_text
+        text student_notes
+        json document_upload
+        datetime created_at
+    }
+
+
+    RecognitionMapping {
+        int id PK
+        int application_id FK
+        string tum_module_id FK
+        string status
+        boolean finalized
+        text notes
+        json professor_submission
+        json evaluation
+        datetime updated_at
+    }
+
+
+    CourseMapping {
+        int id PK
+        int recognition_mapping_id FK
+        int external_module_id FK
+    }
+
+
+    RecognitionMappingMessage {
+        int id PK
+        int recognition_mapping_id FK
+        string sender
+        text text
+        json attachments
+        datetime created_at
+    }
+

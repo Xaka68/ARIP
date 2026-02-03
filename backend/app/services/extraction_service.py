@@ -1,7 +1,7 @@
 import base64
 import logging
 from io import BytesIO
-from typing import List, Tuple
+from typing import List
 
 from pypdf import PdfReader
 from pdf2image import convert_from_bytes

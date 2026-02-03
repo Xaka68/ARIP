@@ -40,8 +40,12 @@ class SubmissionService:
 
     def list_submissions(self) -> list[Application]:
         return self.repo.list(self.db, with_children=True)
+    
+    def get_submissions_by_student_id(self, student_id: str) -> list[Application]:
+        """Get all submissions for a specific student."""
+        return self.repo.get_by_student_id(self.db, student_id, with_children=True)
 
-    def create_submission(self, payload: SubmissionCreate) -> Application:
+    def create_submission(self, payload: SubmissionCreate, student_id: str | None = None) -> Application:
         """
         Create a new student submission application.
         
@@ -52,6 +56,9 @@ class SubmissionService:
         - Linkages between external modules and recognition requests
         - Initial message threads, if provided
         
+        Args:
+            payload: Submission data from the frontend
+            student_id: Optional user ID if the student is logged in (FK to users table)
         Performs a single transaction commit at the end to ensure data integrity.
         """
         grading_system_payload = self._attach_translation(
@@ -61,6 +68,9 @@ class SubmissionService:
             payload.creditSystem, payload.creditSystemTranslation
         )
 
+        # Extract matriculation number from personalInfo (always saved)
+        matriculation_number = payload.personalInfo.matriculationNo
+
         application_payload = ApplicationCreate(
             personal_info=payload.personalInfo.model_dump(),
             grade_transcript=payload.gradeTranscript.model_dump()
@@ -69,6 +79,8 @@ class SubmissionService:
             grading_system=grading_system_payload,
             credit_system=credit_system_payload,
             additional_notes=payload.additionalNotes,
+            student_id=student_id,  # Only set if logged in (FK to users)
+            matriculation_number=matriculation_number,  # Always extracted from personalInfo
         )
         application = self.repo.create(self.db, application_payload, commit=False)
 

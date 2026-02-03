@@ -5,7 +5,6 @@ from app.db.models import (
     ExternalModule,
     RecognitionMapping,
     RecognitionMappingMessage,
-    Student,
     TumModule,
     User,
 )
@@ -17,7 +16,6 @@ __all__ = [
     "ExternalModule",
     "RecognitionMapping",
     "RecognitionMappingMessage",
-    "Student",
     "TumModule",
     "User",
 ]

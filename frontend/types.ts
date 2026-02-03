@@ -85,8 +85,30 @@ export interface TUMModule {
 export type UserRole = "student" | "admin" | "professor" | "guest";
 
 export interface AuthUser {
-  emailOrMatriculation: string;
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string | null;
   role: UserRole;
+  matriculation_number?: string | null;
+  modules_responsible_for?: string[];
+  is_active: boolean;
+  created_at?: string;
+}
+
+export interface LoginResponse {
+  access_token: string;
+  token_type: string;
+  user: AuthUser;
+}
+
+export interface StudentRegistration {
+  first_name: string;
+  last_name: string;
+  matriculation_number: string;
+  email?: string;
+  password: string;
+  role: "student";
 }
 
 export interface WorkloadComparison {
@@ -152,4 +174,18 @@ export interface ModuleCalculationSummary {
 
 export interface ComparisonResult {
   evaluation: Evaluation;
+}
+
+export interface ModuleSuggestion {
+  module_id: string;
+  title: string;
+  similarity_score: number;
+  brief_description?: string;
+  keywords?: string[];
+  credits?: number;
+  level?: string;
+}
+
+export interface ModuleSuggestionsResponse {
+  suggestions: ModuleSuggestion[];
 }
