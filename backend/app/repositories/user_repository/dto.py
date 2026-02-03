@@ -18,9 +18,9 @@ class UserCreate:
 
     first_name: str
     last_name: str
-    email: str
     password: str
     role: str
+    email: str | None = None
     matriculation_number: str | None = None
     is_active: bool | None = None
 

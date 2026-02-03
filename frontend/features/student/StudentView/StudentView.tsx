@@ -85,6 +85,18 @@ const StudentView: React.FC<StudentViewProps> = ({
     }
   }, []);
 
+  // Auto-fill personal info from authUser when logged in
+  useEffect(() => {
+    if (authUser && authUser.role === "student") {
+      setPersonalInfo({
+        firstNames: authUser.first_name,
+        lastNames: authUser.last_name,
+        matriculationNo: authUser.matriculation_number || "",
+        email: authUser.email || "",
+      });
+    }
+  }, [authUser]);
+
   useEffect(() => {
     try {
       const dataToSave = JSON.stringify({
@@ -171,8 +183,7 @@ const StudentView: React.FC<StudentViewProps> = ({
       });
     }
     console.log(
-      `Submit button disabled: ${
-        !isPersonalInfoComplete || !areRecognitionsStarted
+      `Submit button disabled: ${!isPersonalInfoComplete || !areRecognitionsStarted
       }`
     );
     console.log(
@@ -206,8 +217,7 @@ const StudentView: React.FC<StudentViewProps> = ({
 
     if (externalModules.length === 0) {
       throw new Error(
-        `Mapping ${
-          idx + 1
+        `Mapping ${idx + 1
         }: Please upload at least one module description to run analysis.`
       );
     }
@@ -220,8 +230,7 @@ const StudentView: React.FC<StudentViewProps> = ({
 
     if (!tumModule) {
       throw new Error(
-        `Mapping ${
-          idx + 1
+        `Mapping ${idx + 1
         }: The selected TUM course could not be found. Please re-select it.`
       );
     }
@@ -368,6 +377,8 @@ const StudentView: React.FC<StudentViewProps> = ({
           processingTotal={processingTotal}
           onSubmit={handleSubmit}
           onGoToSubmissions={goToSubmissions}
+          authUser={authUser}
+          isPersonalInfoEditable={!authUser || authUser.role !== "student"}
         />
       )}
 

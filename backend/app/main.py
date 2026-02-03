@@ -10,6 +10,8 @@ from fastapi.responses import JSONResponse
 from app.api.routes.router import router
 from app.core.config import Settings, get_settings
 from app.db.init_db import init_db
+from app.db.session import get_session_factory
+from app.services.semantic_search_service import SemanticSearchService
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("app.main")
@@ -17,7 +19,18 @@ logger = logging.getLogger("app.main")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Initialize database and seed TUM modules
     init_db()
+    
+    # Initialize SemanticSearchService AFTER TUM modules are loaded
+    logger.info("Initializing SemanticSearchService with TUM module embeddings...")
+    session = get_session_factory()()
+    try:
+        app.state.semantic_search_service = SemanticSearchService(session)
+        logger.info("SemanticSearchService initialized successfully")
+    finally:
+        session.close()
+    
     yield
 
 

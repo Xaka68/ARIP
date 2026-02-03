@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     database_url: str = Field(
         default="postgresql+psycopg://postgres:postgres@localhost:5432/arip"
     )
+    openai_api_key: str = Field(validation_alias="OPENAI_API_KEY")
 
     gemini_api_key: str = Field(validation_alias="GEMINI_API_KEY")
     gemini_model: str = Field(default="gemini-2.5-flash", validation_alias="GEMINI_MODEL")
@@ -26,6 +27,12 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(
         default=30, validation_alias="ACCESS_TOKEN_EXPIRE_MINUTES"
     )
+    
+    # Admin account credentials
+    admin_username: str = Field(default="admin.tum", validation_alias="ADMIN_USERNAME")
+    admin_first_name: str = Field(default="Admin", validation_alias="ADMIN_FIRST_NAME")
+    admin_last_name: str = Field(default="TUM", validation_alias="ADMIN_LAST_NAME")
+    admin_password: str = Field(default="Admin2024", validation_alias="ADMIN_PASSWORD")
 
     allowed_origins: List[AnyHttpUrl] = Field(
         default=[

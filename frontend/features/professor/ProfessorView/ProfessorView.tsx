@@ -35,7 +35,8 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
   // TODO: Remove name-based matching once professor IDs are wired end-to-end.
   const normalizeKey = (value?: string | null) =>
     value?.trim().toLowerCase() || "";
-  const professorKey = normalizeKey(authUser.emailOrMatriculation);
+  // Use authUser.id for matching - this is the username for professors (e.g., "max.mustermann")
+  const professorKey = normalizeKey(authUser.id);
 
   useEffect(() => {
     (async () => {
@@ -56,6 +57,12 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
   const myModules = useMemo(
     () =>
       modules.filter((m) => {
+        // Primary: Use modules_responsible_for if available
+        if (authUser.modules_responsible_for && authUser.modules_responsible_for.length > 0) {
+          return authUser.modules_responsible_for.includes(m.moduleNo) ||
+            authUser.modules_responsible_for.includes(m.id);
+        }
+        // Fallback: Match by professor name/ID
         const moduleProfId = normalizeKey(m.professorId);
         const moduleProfName = normalizeKey(m.professorName);
         return (
@@ -63,7 +70,7 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
           (moduleProfId === professorKey || moduleProfName === professorKey)
         );
       }),
-    [modules, professorKey]
+    [modules, authUser.modules_responsible_for, professorKey]
   );
 
   useEffect(() => {
@@ -122,12 +129,12 @@ const ProfessorView: React.FC<ProfessorViewProps> = ({ modules, authUser }) => {
       const payload = {
         status,
         finalized: false,
-          professorSubmission: {
-            professorName: authUser.emailOrMatriculation,
-            professorId: authUser.emailOrMatriculation,
-            notes: text,
-            submittedAt: new Date().toISOString(),
-          },
+        professorSubmission: {
+          professorName: `${authUser.first_name} ${authUser.last_name}`,
+          professorId: authUser.id,
+          notes: text,
+          submittedAt: new Date().toISOString(),
+        },
       };
       const updated = await api.updateRecognition(
         submissionId,

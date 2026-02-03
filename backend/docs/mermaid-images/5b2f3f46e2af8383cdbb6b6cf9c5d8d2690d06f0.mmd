@@ -1,0 +1,62 @@
+sequenceDiagram
+    actor S as Student
+    participant FE as Frontend
+    participant API as FastAPI
+    participant EXT as ExtractionService
+    participant AI as AIService
+    participant SS as SemanticSearchService
+    participant DB as PostgreSQL
+    participant LLM as Google Gemini
+    participant EMB as OpenAI Embeddings
+
+    Note over S,DB: Phase 1: Document Upload & Text Extraction
+    S->>FE: Upload PDF document
+    FE->>API: POST /extract/text
+    API->>EXT: extract_text(pdf_bytes)
+    EXT->>AI: perform_visual_ocr(images)
+    AI->>LLM: Extract text from document images
+    LLM-->>AI: Extracted raw text
+    AI-->>EXT: Cleaned text
+    EXT-->>API: {raw_text}
+    API-->>FE: Return extracted text
+    FE-->>S: Display extracted content
+
+    Note over S,DB: Phase 2: AI-Powered Module Suggestions (HyDE)
+    S->>FE: Click "Get AI Suggestions"
+    FE->>API: POST /ai/suggest {texts}
+    API->>SS: find_matching_modules(texts)
+    SS->>AI: extract_content_and_outcomes(texts)
+    AI->>LLM: Generate hypothetical document
+    LLM-->>AI: Synthesized content + outcomes
+    SS->>EMB: Create embedding
+    EMB-->>SS: Query vector
+    SS->>SS: Vector similarity search (top-3)
+    SS->>AI: extract_common_topics()
+    AI->>LLM: Find overlapping topics
+    LLM-->>AI: Topic mappings
+    SS-->>API: ModuleSuggestion[]
+    API-->>FE: Return suggestions
+    FE-->>S: Display ranked modules with topics
+
+    Note over S,DB: Phase 3: Module Comparison & Evaluation
+    S->>FE: Select TUM module
+    FE->>API: POST /ai/compare
+    API->>AI: extract_module_data() for each external module
+    AI->>LLM: Parse structured data
+    LLM-->>AI: ModuleData[]
+    API->>AI: compare_module_data(external, tum)
+    AI->>LLM: Generate detailed evaluation
+    LLM-->>AI: Evaluation with recommendation
+    API-->>FE: {evaluation, recommendation, grade}
+    FE-->>S: Display AI analysis
+
+    Note over S,DB: Phase 4: Submission
+    S->>FE: Submit application
+    FE->>API: POST /submissions
+    API->>DB: Create Application
+    API->>DB: Create ExternalModules
+    API->>DB: Create RecognitionMappings
+    API->>DB: Store ApplicationDocument
+    DB-->>API: Complete record
+    API-->>FE: SubmissionRead
+    FE-->>S: Confirmation with tracking ID

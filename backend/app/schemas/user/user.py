@@ -12,10 +12,10 @@ class UserCreate(BaseModel):
 
     first_name: str
     last_name: str
-    email: str
     password: str
-    matriculation_number: str | None = None # only for students
     role: str
+    email: str | None = None
+    matriculation_number: str | None = None # only for students
 
 
 class UserRead(BaseModel):
@@ -23,11 +23,12 @@ class UserRead(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-    id: int
+    id: str  # String ID: matriculation number for students, username for others
     first_name: str
     last_name: str
     matriculation_number: str | None = None # only for students
-    email: str
+    email: str | None = None
     role: str
-    is_active: bool
-    created_at: datetime
+    is_active: bool = True
+    created_at: datetime | None = None
+    modules_responsible_for: list[str] | None = None

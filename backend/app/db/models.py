@@ -24,7 +24,7 @@ from app.db.base import Base
 
 
 class User(Base):
-    """Auth/account entity shared across roles; stores student matriculation when applicable."""
+    """Auth/account entity. ID is matriculation number for students, username for professors/admins."""
 
     __tablename__ = "users"
     __table_args__ = (
@@ -32,14 +32,17 @@ class User(Base):
             "role IN ('student','admin','professor')", name="ck_users_role"
         ),
         UniqueConstraint("email", name="uq_users_email"),
+        UniqueConstraint("matriculation_number", name="uq_users_matriculation_number"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    id: Mapped[str] = mapped_column(String(50), primary_key=True)
     first_name: Mapped[str] = mapped_column(Text, nullable=False)
     last_name: Mapped[str] = mapped_column(Text, nullable=False)
-    email: Mapped[str] = mapped_column(Text, nullable=False)
+    email: Mapped[str | None] = mapped_column(Text, nullable=True)
     password_hash: Mapped[str] = mapped_column(Text, nullable=False)
     role: Mapped[str] = mapped_column(String(32), nullable=False)
+    matriculation_number: Mapped[str | None] = mapped_column(Text, nullable=True, index=True)
+    modules_responsible_for: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
     is_active: Mapped[bool] = mapped_column(
         Boolean, server_default=text("true"), nullable=False
     )
@@ -47,25 +50,7 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
-    student_profile: Mapped["Student"] = relationship(
-        back_populates="user", uselist=False
-    )
     applications: Mapped[list["Application"]] = relationship(back_populates="student")
-
-
-class Student(Base):
-    """Student profile extending a User with matriculation number."""
-
-    __tablename__ = "students"
-    __table_args__ = (
-        UniqueConstraint(
-            "matriculation_number", name="uq_students_matriculation_number"
-        ),
-    )
-
-    student_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
-    matriculation_number: Mapped[str] = mapped_column(Text, nullable=False)
-    user: Mapped[User] = relationship(back_populates="student_profile")
 
 
 class Application(Base):
@@ -74,7 +59,8 @@ class Application(Base):
     __tablename__ = "applications"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    student_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    student_id: Mapped[str | None] = mapped_column(String(50), ForeignKey("users.id"), nullable=True)
+    matriculation_number: Mapped[str | None] = mapped_column(String(50), nullable=True, index=True)
     personal_info: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
     grade_transcript: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     grading_system: Mapped[dict[str, Any] | None] = mapped_column(JSON)
